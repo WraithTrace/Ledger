@@ -1318,7 +1318,7 @@
                     <button class="btn" onclick="addRecurringPlanRow()">+ 입력 행 추가</button>
                     <button class="btn btn-primary" onclick="generateRecurringTransactions()">설정 저장 및 내역 생성</button>
                 </div>
-                <p class="recurring-modal-note">설정 수정은 해당 설정으로 생성된 미수정 내역에 적용됩니다. 거래내역에서 개별 내역을 수정하면 설정에서 분리되어 이후 설정 수정에도 유지되고, 개별 삭제도 가능합니다.</p>
+                <p class="recurring-modal-note">설정을 저장해도 이미 생성된 거래내역은 그대로 유지하고, 해당 기간에 아직 없는 월 내역만 추가합니다. 기존 거래내역을 직접 수정한 내용도 보존됩니다.</p>
             </div>
         </div>
 
@@ -2288,10 +2288,56 @@
                 <datalist id="${categoryListId}">${categoryOptions}</datalist>
             </div>`;
         }
+        function isRecurringTransactionForPlan(item, planId) {
+            return item.recurringPlanId === planId || String(item.id || '').startsWith(`tx_${planId}_`);
+        }
+        function getRecurringTransactionsForPlan(plan) {
+            const transactions = window.transactions || [];
+            const linked = transactions.filter(item => isRecurringTransactionForPlan(item, plan.id));
+            if (linked.length) return linked;
+            const expectedAmount = parseAmount(plan.amount);
+            if (!plan.type || expectedAmount <= 0) return [];
+            return transactions.filter(item => {
+                const description = String(item.desc || '');
+                const looksRecurring = /\d{2}\/\d{1,2}/.test(description) && /\d+\s*(?:차|회차)/.test(description);
+                return looksRecurring && item.type === plan.type && parseAmount(item.amount) === expectedAmount && (!plan.category || item.category === plan.category);
+            });
+        }
+        function getRecurringPlanWithHistory(sourcePlan = {}) {
+            const plan = {
+                ...sourcePlan,
+                desc: sourcePlan.desc || sourcePlan.description || sourcePlan.content || sourcePlan.name || '',
+                startDate: sourcePlan.startDate || sourcePlan.start || sourcePlan.startAt || '',
+                endDate: sourcePlan.endDate || sourcePlan.end || sourcePlan.endAt || '',
+                amount: sourcePlan.amount || sourcePlan.monthlyAmount || sourcePlan.monthlyPayment || '',
+                method: sourcePlan.method || sourcePlan.paymentMethod || ''
+            };
+            const history = getRecurringTransactionsForPlan(plan)
+                .slice()
+                .sort((a,b) => parseDateForSort(a.date) - parseDateForSort(b.date));
+            if (!history.length) return plan;
+            const first = history[0], last = history[history.length - 1];
+            const firstDate = formatToInputDate(first.date), lastDate = formatToInputDate(last.date);
+            let inferredDesc = String(first.desc || '');
+            if (/^\d{2}\/\d{1,2}\s*-\s*\d+차$/.test(inferredDesc.trim())) inferredDesc = '#';
+            else {
+                inferredDesc = inferredDesc.replace(/^\d{2}\/\d{1,2}/, '{월}').replace(/\s*-\s*\d+차$/, ' - {회차}');
+            }
+            return {
+                ...plan,
+                type: plan.type || first.type || currentRecurringType,
+                category: plan.category || first.category || '',
+                desc: plan.desc || inferredDesc,
+                startDate: plan.startDate || (isValidFourDigitISODate(firstDate) ? firstDate : ''),
+                endDate: plan.endDate || (isValidFourDigitISODate(lastDate) ? lastDate : ''),
+                amount: parseAmount(plan.amount) || parseAmount(first.amount),
+                method: plan.method || first.method || ''
+            };
+        }
         function renderRecurringSavedPlans() {
             const list = document.getElementById('recurring-saved-list');
             if (!list) return;
-            const plans = (window.recurringPlans||[]).filter(p => p.type === currentRecurringType);
+            const plans = (window.recurringPlans||[]).map(getRecurringPlanWithHistory).filter(p => (p.type || currentRecurringType) === currentRecurringType);
             if (!plans.length) { list.innerHTML = '<div class="recurring-saved-row"><span class="recurring-saved-info">등록된 정기 납입 계획이 없습니다.</span></div>'; return; }
             list.innerHTML = plans.map(p => `<div class="recurring-saved-row"><span class="recurring-saved-info"><strong>${escapeHtml(p.category||'기타')} · ${escapeHtml(p.desc||'')}</strong><br>${escapeHtml(p.startDate||'')} ~ ${escapeHtml(p.endDate||'')} · 월 ${formatWon(parseAmount(p.amount))} · ${escapeHtml(p.method||'결제방식 미지정')}</span><button class="btn" onclick="editRecurringPlan('${escapeHtml(p.id)}')">수정</button><button class="btn" onclick="deleteRecurringPlan('${escapeHtml(p.id)}')">삭제</button></div>`).join('');
         }
@@ -2321,8 +2367,9 @@
         };
         window.editRecurringPlan = function(id) {
             if (!window.requireFirebaseWrite()) return;
-            const plan = (window.recurringPlans||[]).find(p=>p.id===id);
-            if (!plan) return;
+            const storedPlan = (window.recurringPlans||[]).find(p=>p.id===id);
+            if (!storedPlan) return;
+            const plan = getRecurringPlanWithHistory(storedPlan);
             const rows = document.getElementById('recurring-plan-list');
             rows.innerHTML = recurringRowHtml(plan);
             document.getElementById('recurring-form-title').textContent = `${plan.type} 정기 계획 수정`;
@@ -2378,8 +2425,23 @@
             if (submitted.some(p=>{const [a,b,c]=p.startDate.split('-').map(Number),[d,e,f]=p.endDate.split('-').map(Number);return (d*12+e)-(a*12+b)>120;})) { showToast('정기 계획 기간은 최대 10년까지 입력할 수 있습니다.'); return; }
             const ids=new Set(submitted.map(p=>p.id));
             const plans=[...(window.recurringPlans||[]).filter(p=>!ids.has(p.id)),...submitted];
-            let txs=(window.transactions||[]).filter(t=>!ids.has(t.recurringPlanId));
-            for (const plan of submitted) txs.push(...buildRecurringTransactions(plan));
+            let txs=[...(window.transactions||[])];
+            const existingIds = new Set(txs.map(t=>t.id));
+            const existingPlanMonths = new Set();
+            for (const plan of submitted) {
+                for (const transaction of getRecurringTransactionsForPlan(plan)) {
+                    existingPlanMonths.add(`${plan.id}:${formatToInputDate(transaction.date).slice(0,7)}`);
+                }
+            }
+            for (const plan of submitted) {
+                for (const generated of buildRecurringTransactions(plan)) {
+                    const monthKey = `${plan.id}:${formatToInputDate(generated.date).slice(0,7)}`;
+                    if (existingIds.has(generated.id) || existingPlanMonths.has(monthKey)) continue;
+                    txs.push(generated);
+                    existingIds.add(generated.id);
+                    existingPlanMonths.add(monthKey);
+                }
+            }
             const oldPlans=window.recurringPlans, oldTxs=window.transactions;
             window.recurringPlans=plans; window.transactions=txs;
             if (!await window.saveDataToCloud()) {window.recurringPlans=oldPlans;window.transactions=oldTxs;return;}
