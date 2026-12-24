@@ -1488,9 +1488,9 @@
                 <div class="smart-mini-val" id="smart-mom-val">₩0</div>
                 <div class="smart-mini-sub" id="smart-mom-sub">기준 월 비교</div>
             </div>
-            <div class="smart-mini-card">
+            <div class="smart-mini-card" onclick="openSmartSettingsModal('fixed')" role="button" tabindex="0" title="클릭하여 고정지출 목록 · 카테고리 설정" style="cursor:pointer;" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSmartSettingsModal('fixed')}">
                 <div class="smart-mini-top">
-                    <span>확정 고정지출</span>
+                    <span>고정지출 ›</span>
                     <span class="smart-pill" id="smart-fixed-badge" style="background:rgba(245,158,11,0.16);color:#fbbf24;">0%</span>
                 </div>
                 <div class="smart-mini-val" id="smart-fixed-val">₩0</div>
@@ -1775,6 +1775,7 @@
             <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
                 <button type="button" class="btn" id="smart-tab-budget" onclick="switchSmartSettingsTab('budget')">🎯 월 예산</button>
                 <button type="button" class="btn" id="smart-tab-card" onclick="switchSmartSettingsTab('card')">💳 카드 실적</button>
+                <button type="button" class="btn" id="smart-tab-fixed" onclick="switchSmartSettingsTab('fixed')">📌 고정지출</button>
                 <button type="button" class="btn" id="smart-tab-preset" onclick="switchSmartSettingsTab('preset')">⚡ 퀵 프리셋</button>
             </div>
             <div id="smart-settings-body" style="max-height:48vh;overflow:auto;"></div>
@@ -1897,6 +1898,7 @@
         const DEFAULT_SMART_SETTINGS = {
             categoryBudgets: {},
             cardTargets: {},
+            fixedCategories: null,
             quickPresets: [
                 { label: '☕ 커피', type: '식(식)', desc: '커피', amount: 2500, method: '삼성카드(신용)' },
                 { label: '🏪 편의점', type: '생활', desc: '편의점', amount: 4500, method: '삼성카드(신용)' },
@@ -1906,6 +1908,7 @@
         const cloneDefaultSmartSettings = () => ({
             categoryBudgets: { ...DEFAULT_SMART_SETTINGS.categoryBudgets },
             cardTargets: { ...DEFAULT_SMART_SETTINGS.cardTargets },
+            fixedCategories: null,
             quickPresets: DEFAULT_SMART_SETTINGS.quickPresets.map(p => ({ ...p }))
         });
 
@@ -2174,6 +2177,7 @@
                 window.smartSettings = {
                     categoryBudgets: loadedSmart.categoryBudgets && typeof loadedSmart.categoryBudgets === 'object' ? { ...loadedSmart.categoryBudgets } : {},
                     cardTargets: loadedSmart.cardTargets && typeof loadedSmart.cardTargets === 'object' ? { ...loadedSmart.cardTargets } : {},
+                    fixedCategories: Array.isArray(loadedSmart.fixedCategories) ? loadedSmart.fixedCategories.map(String) : null,
                     quickPresets: Array.isArray(loadedSmart.quickPresets) ? loadedSmart.quickPresets.map(p => ({ ...p })) : cloneDefaultSmartSettings().quickPresets
                 };
 
@@ -3845,11 +3849,38 @@
             };
         }
 
+        function isDefaultFixedCategory(cat) {
+            const name = String(cat || '');
+            if (FIXED_CATEGORY_KEYWORDS.some(k => name.includes(k))) return true;
+            return (window.recurringPlans || []).some(p => p.type === '지출' && p.category === name);
+        }
+
+        function isFixedCategory(cat) {
+            const selected = window.smartSettings?.fixedCategories;
+            if (Array.isArray(selected)) return selected.includes(String(cat || ''));
+            return isDefaultFixedCategory(cat);
+        }
+
         function isFixedExpenseTx(tx) {
             if (!tx || tx.type !== '지출') return false;
-            const cat = String(tx.category || '');
-            if (FIXED_CATEGORY_KEYWORDS.some(k => cat.includes(k))) return true;
-            return (window.recurringPlans || []).some(p => p.type === '지출' && p.category === cat);
+            return isFixedCategory(tx.category);
+        }
+
+        function getFixedExpenseItems(year, month) {
+            const items = [];
+            window.transactions.forEach(t => {
+                if (parseYear(t.date) !== year || parseMonth(t.date) !== month) return;
+                if (t.type !== '지출' || Number(t.split) > 1) return;
+                if (!isFixedExpenseTx(t)) return;
+                items.push({ kind: '거래', date: t.date, category: t.category || '기타', label: [formatPartyText(t.merchant, t.serviceProvider), t.desc].filter(Boolean).join(' · ') || '-', method: t.method || '', amount: t.amount });
+            });
+            const mIdx = (year * 12) + (month - 1);
+            getInstallmentTransactions().forEach(item => {
+                const period = getInstallmentPeriod(item);
+                if (!period || mIdx < period.startMonth || mIdx > period.endMonth) return;
+                items.push({ kind: '할부', date: item.startDate || '', category: item.category || '기타', label: [formatPartyText(item.merchant, item.serviceProvider), item.name].filter(Boolean).join(' · ') || '-', method: item.method || '', amount: getInstallmentMonthAmount(item, mIdx) });
+            });
+            return items.sort((a, b) => b.amount - a.amount);
         }
 
         function renderSmartInsights() {
@@ -3915,7 +3946,7 @@
                 }
             }
 
-            // 2. 확정 고정지출
+            // 2. 고정지출
             const fixedPct = totalCurExp > 0 ? Math.round((totalFixed / totalCurExp) * 100) : 0;
             const fixedEl = document.getElementById('smart-fixed-val');
             const fixedBadge = document.getElementById('smart-fixed-badge');
@@ -4163,7 +4194,7 @@
         };
         window.switchSmartSettingsTab = function (tab) {
             currentSmartSettingsTab = tab;
-            ['budget', 'card', 'preset'].forEach(t => {
+            ['budget', 'card', 'fixed', 'preset'].forEach(t => {
                 const btn = document.getElementById(`smart-tab-${t}`);
                 if (btn) btn.className = t === tab ? 'btn btn-primary' : 'btn';
             });
@@ -4188,6 +4219,43 @@
                         <span>${escapeHtml(m)}</span>
                         <input type="number" min="0" step="50000" data-card-target="${escapeHtml(m)}" value="${Number(targets[m]) || ''}" placeholder="실적 기준(원)" style="padding:6px 8px;" />
                     </div>`).join('');
+                footer.style.display = 'flex';
+            } else if (tab === 'fixed') {
+                const { year, month } = getTargetYearMonthForSmart();
+                const items = getFixedExpenseItems(year, month);
+                const total = items.reduce((s, x) => s + x.amount, 0);
+                const cats = window.categories?.['지출'] || [];
+                const usingDefault = !Array.isArray(window.smartSettings?.fixedCategories);
+                body.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <strong style="font-size:13px;">${year}년 ${month}월 고정지출 목록 (${items.length}건)</strong>
+                        <strong style="font-size:13px;color:#fbbf24;">${formatWon(total)}</strong>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+                        ${items.length ? items.map(x => `
+                            <div class="cal-detail-item">
+                                <div style="min-width:0;">
+                                    <span class="smart-pill" style="background:${x.kind === '할부' ? 'rgba(59,130,246,0.18);color:#60a5fa' : 'rgba(245,158,11,0.16);color:#fbbf24'};margin-right:6px;">${x.kind}</span>
+                                    <strong>${escapeHtml(x.category)}</strong>
+                                    <span style="color:var(--text-muted);margin-left:6px;">${escapeHtml(x.label)}</span>
+                                    <span style="color:var(--text-dim);margin-left:6px;font-size:11px;">${escapeHtml(x.date)}${x.method ? ' · ' + escapeHtml(x.method) : ''}</span>
+                                </div>
+                                <strong style="white-space:nowrap;">${formatWon(x.amount)}</strong>
+                            </div>`).join('') : '<div class="cat-empty">선택한 월의 고정지출이 없습니다.</div>'}
+                    </div>
+                    <div style="padding-top:10px;border-top:1px solid var(--border-color);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
+                            <strong style="font-size:13px;">고정지출로 볼 카테고리 선택</strong>
+                            <span style="font-size:11px;color:var(--text-dim);">${usingDefault ? '현재 자동 분류 중 (구독·통신·보험·공과금 등 + 정기납입)' : '직접 선택한 카테고리 적용 중'} · 할부는 항상 포함</span>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;">
+                            ${cats.map(c => `
+                                <label class="formula-option" style="display:flex;align-items:center;gap:6px;font-size:12.5px;">
+                                    <input type="checkbox" data-fixed-cat="${escapeHtml(c)}" ${isFixedCategory(c) ? 'checked' : ''} /> ${escapeHtml(c)}
+                                </label>`).join('')}
+                        </div>
+                        <button type="button" class="btn" onclick="resetFixedCategoriesToDefault()" style="margin-top:10px;padding:4px 10px;font-size:11.5px;">자동 분류로 되돌리기</button>
+                    </div>`;
                 footer.style.display = 'flex';
             } else {
                 const presets = window.smartSettings?.quickPresets || [];
@@ -4215,11 +4283,7 @@
 
         window.saveSmartSettings = async function () {
             if (!window.requireFirebaseWrite()) return;
-            const prev = {
-                categoryBudgets: { ...(window.smartSettings?.categoryBudgets || {}) },
-                cardTargets: { ...(window.smartSettings?.cardTargets || {}) },
-                quickPresets: (window.smartSettings?.quickPresets || []).map(p => ({ ...p }))
-            };
+            const prev = JSON.parse(JSON.stringify(window.smartSettings || cloneDefaultSmartSettings()));
             if (currentSmartSettingsTab === 'budget') {
                 const nextBudgets = {};
                 document.querySelectorAll('[data-budget-cat]').forEach(inp => {
@@ -4234,6 +4298,12 @@
                     if (val > 0) nextTargets[inp.getAttribute('data-card-target')] = val;
                 });
                 window.smartSettings.cardTargets = nextTargets;
+            } else if (currentSmartSettingsTab === 'fixed') {
+                const nextFixed = [];
+                document.querySelectorAll('[data-fixed-cat]').forEach(inp => {
+                    if (inp.checked) nextFixed.push(inp.getAttribute('data-fixed-cat'));
+                });
+                window.smartSettings.fixedCategories = nextFixed;
             }
             if (!await window.saveDataToCloud()) {
                 window.smartSettings = prev;
@@ -4242,6 +4312,19 @@
             closeSmartSettingsModal();
             renderSmartInsights();
             showToast('스마트 가계부 설정을 Firebase에 저장했습니다.');
+        };
+
+        window.resetFixedCategoriesToDefault = async function () {
+            if (!window.requireFirebaseWrite()) return;
+            const prev = window.smartSettings.fixedCategories;
+            window.smartSettings.fixedCategories = null;
+            if (!await window.saveDataToCloud()) {
+                window.smartSettings.fixedCategories = prev;
+                return;
+            }
+            switchSmartSettingsTab('fixed');
+            renderSmartInsights();
+            showToast('고정지출 카테고리를 자동 분류로 되돌렸습니다.');
         };
 
         window.addQuickPresetFromModal = async function () {
