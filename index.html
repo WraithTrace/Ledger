@@ -3858,7 +3858,15 @@
                 if (!period || mIdx < period.startMonth || mIdx > period.endMonth) return;
                 items.push({ kind: '할부', date: item.startDate || '', category: item.category || '기타', label: [formatPartyText(item.merchant, item.serviceProvider), item.name].filter(Boolean).join(' · ') || '-', method: item.method || '', amount: getInstallmentMonthAmount(item, mIdx) });
             });
-            return items.sort((a, b) => b.amount - a.amount);
+            const toDateKey = d => {
+                const m = String(d || '').match(/(\d{4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})/);
+                return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : String(d || '');
+            };
+            return items.sort((a, b) => {
+                if (a.kind !== b.kind) return a.kind === '거래' ? -1 : 1;
+                const dDiff = toDateKey(b.date).localeCompare(toDateKey(a.date));
+                return dDiff !== 0 ? dDiff : b.amount - a.amount;
+            });
         }
 
         function renderSmartInsights() {
@@ -4204,22 +4212,35 @@
                 const total = items.reduce((s, x) => s + x.amount, 0);
                 const cats = window.categories?.['지출'] || [];
                 const usingDefault = !Array.isArray(window.smartSettings?.fixedCategories);
+                const txItems = items.filter(x => x.kind === '거래');
+                const instItems = items.filter(x => x.kind === '할부');
+                const renderFixedRow = x => `
+                    <div class="cal-detail-item">
+                        <div style="min-width:0;">
+                            <span class="smart-pill" style="background:${x.kind === '할부' ? 'rgba(59,130,246,0.18);color:#60a5fa' : 'rgba(245,158,11,0.16);color:#fbbf24'};margin-right:6px;">${x.kind}</span>
+                            <strong>${escapeHtml(x.category)}</strong>
+                            <span style="color:var(--text-muted);margin-left:6px;">${escapeHtml(x.label)}</span>
+                            <span style="color:var(--text-dim);margin-left:6px;font-size:11px;">${escapeHtml(x.date)}${x.method ? ' · ' + escapeHtml(x.method) : ''}</span>
+                        </div>
+                        <strong style="white-space:nowrap;">${formatWon(x.amount)}</strong>
+                    </div>`;
+                const renderFixedGroup = (title, groupItems) => {
+                    if (!groupItems.length) return '';
+                    const groupSum = groupItems.reduce((s, x) => s + x.amount, 0);
+                    return `
+                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--text-dim);margin:6px 0 2px;">
+                            <span>${title} (${groupItems.length}건)</span>
+                            <span>${formatWon(groupSum)}</span>
+                        </div>
+                        ${groupItems.map(renderFixedRow).join('')}`;
+                };
                 body.innerHTML = `
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                         <strong style="font-size:13px;">${year}년 ${month}월 고정지출 목록 (${items.length}건)</strong>
                         <strong style="font-size:13px;color:#fbbf24;">${formatWon(total)}</strong>
                     </div>
                     <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
-                        ${items.length ? items.map(x => `
-                            <div class="cal-detail-item">
-                                <div style="min-width:0;">
-                                    <span class="smart-pill" style="background:${x.kind === '할부' ? 'rgba(59,130,246,0.18);color:#60a5fa' : 'rgba(245,158,11,0.16);color:#fbbf24'};margin-right:6px;">${x.kind}</span>
-                                    <strong>${escapeHtml(x.category)}</strong>
-                                    <span style="color:var(--text-muted);margin-left:6px;">${escapeHtml(x.label)}</span>
-                                    <span style="color:var(--text-dim);margin-left:6px;font-size:11px;">${escapeHtml(x.date)}${x.method ? ' · ' + escapeHtml(x.method) : ''}</span>
-                                </div>
-                                <strong style="white-space:nowrap;">${formatWon(x.amount)}</strong>
-                            </div>`).join('') : '<div class="cat-empty">선택한 월의 고정지출이 없습니다.</div>'}
+                        ${items.length ? `${renderFixedGroup('📌 일반 고정지출 (날짜순)', txItems)}${renderFixedGroup('💳 할부 (날짜순)', instItems)}` : '<div class="cat-empty">선택한 월의 고정지출이 없습니다.</div>'}
                     </div>
                     <div style="padding-top:10px;border-top:1px solid var(--border-color);">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
