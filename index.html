@@ -1278,7 +1278,7 @@
             <div class="recurring-modal" role="dialog" aria-modal="true" aria-labelledby="installment-modal-title" style="width:min(1500px,96vw);max-width:1500px;max-height:90vh;overflow-x:hidden;">
                 <div class="recurring-modal-heading"><span id="installment-modal-title">💳 할부 내역 직접 관리</span><button class="btn" onclick="closeInstallmentModal()">닫기</button></div>
                 <p class="recurring-modal-intro">여기에 저장한 할부는 거래내역에 새 행을 만들지 않습니다. 총 금액을 개월수로 나눠 시작월부터 해당 월의 총 지출에만 반영합니다.</p>
-                <div class="recurring-section-title" style="display:flex;justify-content:space-between;align-items:center;"><span>등록된 할부</span><span id="installment-summary-text" style="font-size:12px;color:var(--expense-color);font-weight:600;"></span></div>
+                <div class="recurring-section-title" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><span>등록된 할부</span><div style="display:flex;align-items:center;gap:10px;"><span id="installment-summary-text" style="font-size:12px;color:var(--expense-color);font-weight:600;"></span><button type="button" class="btn" id="installment-cleanup-btn" onclick="cleanupSettledInstallments()" style="display:none;padding:4px 10px;font-size:12px;">선납·만료 일괄 정리</button></div></div>
                 <div class="installment-saved-labels"><span>날짜</span><span>구분</span><span>카테고리</span><span>내용 · 구매처 · 판매처</span><span>거래금액</span><span>개월수</span><span>선납</span><span>결제방식 · 월 납부액</span><span>관리</span></div>
                 <div class="recurring-saved-list" id="installment-saved-list" style="max-height:35vh;overflow:auto;"></div>
                 <div class="recurring-section-title" id="installment-form-title">새 할부 등록</div>
@@ -1817,12 +1817,23 @@
                     : { ...DEFAULT_ASSET_FORMULA };
 
                 window.firebaseDataReady = true;
+                const endedIds = getInstallmentTransactions()
+                    .filter(item => item.prepaid !== true && isInstallmentEnded(item))
+                    .map(item => item.id);
+                if (endedIds.length) {
+                    const settled = await settleInstallmentsIntoTransactions(endedIds);
+                    if (settled.ok) {
+                        showToast(`만료된 할부 ${settled.settledCount}건을 거래내역으로 정리하고 할부 목록에서 삭제했습니다.`);
+                    }
+                }
                 const tag = document.getElementById('storage-status-tag');
                 if (tag) tag.innerHTML = `<span class="storage-dot" style="background:#10b981"></span> Firebase 연동 · ${window.transactions.length}건`;
                 renderAll();
-                showToast(window.transactions.length
-                    ? `Firebase 거래내역 ${window.transactions.length}건을 불러왔습니다.`
-                    : 'Firebase에 저장된 거래내역이 없습니다.');
+                if (!endedIds.length) {
+                    showToast(window.transactions.length
+                        ? `Firebase 거래내역 ${window.transactions.length}건을 불러왔습니다.`
+                        : 'Firebase에 저장된 거래내역이 없습니다.');
+                }
                 return true;
             } catch (err) {
                 console.error('Firebase 불러오기 실패:', err);
@@ -2155,15 +2166,89 @@
             window.closeExpenseAddMenu();
             window.openRecurringModal('지출');
         };
+        function isInstallmentEnded(item) {
+            if (!item) return false;
+            const todayISO = getLocalDateISO();
+            if (item.endDate && isValidFourDigitISODate(item.endDate)) {
+                return item.endDate <= todayISO;
+            }
+            const period = getInstallmentPeriod(item);
+            if (!period) return false;
+            const now = new Date();
+            const curMonthIndex = now.getFullYear() * 12 + now.getMonth();
+            return period.endMonth < curMonthIndex;
+        }
+
+        function findMatchingTransactionForInstallment(item) {
+            const totalAmount = parseAmount(item.totalAmount ?? item.amount);
+            const targetName = (item.name || '').trim();
+            return window.transactions.some(t =>
+                t.type === '지출'
+                && formatToInputDate(t.date) === item.startDate
+                && parseAmount(t.amount) === totalAmount
+                && (t.desc || '').trim() === targetName
+            );
+        }
+
+        async function settleInstallmentsIntoTransactions(ids) {
+            const idSet = new Set(ids);
+            const targets = getInstallmentTransactions().filter(item => idSet.has(item.id));
+            if (!targets.length) return { ok: true, settledCount: 0, addedCount: 0, skippedCount: 0 };
+
+            const prevTransactions = window.transactions;
+            const prevInstallments = window.installments;
+            const newTransactions = [];
+            let skippedCount = 0;
+
+            targets.forEach(item => {
+                const totalAmount = parseAmount(item.totalAmount ?? item.amount);
+                if (totalAmount > 0 && !findMatchingTransactionForInstallment(item)) {
+                    newTransactions.push({
+                        id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+                        type: '지출',
+                        date: formatDateWithDay(item.startDate || getLocalDateISO()),
+                        category: item.category || '기타',
+                        desc: item.name || '할부',
+                        merchant: item.merchant || '',
+                        serviceProvider: item.serviceProvider || '',
+                        amount: totalAmount,
+                        method: item.method || null,
+                        split: 1
+                    });
+                } else {
+                    skippedCount += 1;
+                }
+            });
+
+            window.transactions = [...newTransactions, ...prevTransactions];
+            window.installments = prevInstallments.filter(item => !idSet.has(item.id));
+            if (!await window.saveDataToCloud()) {
+                window.transactions = prevTransactions;
+                window.installments = prevInstallments;
+                return { ok: false, settledCount: 0, addedCount: 0, skippedCount: 0 };
+            }
+            return { ok: true, settledCount: targets.length, addedCount: newTransactions.length, skippedCount };
+        }
+
         function renderInstallmentList() {
             const list = document.getElementById('installment-saved-list');
             const summary = document.getElementById('installment-summary-text');
+            const cleanupBtn = document.getElementById('installment-cleanup-btn');
             if (!list) return;
             const items = getInstallmentTransactions().slice().sort((a,b) => String(b.startDate).localeCompare(String(a.startDate)));
+            const settleTargets = items.filter(item => item.prepaid === true || isInstallmentEnded(item));
             if (summary) {
                 const activeTotal = items.filter(item => item.prepaid !== true).reduce((n,x)=>n+parseAmount(x.totalAmount ?? x.amount),0);
                 const prepaidCount = items.filter(item => item.prepaid === true).length;
                 summary.textContent = `${items.length}건 · 반영 중 ${formatWon(activeTotal)}${prepaidCount ? ` · 선납 ${prepaidCount}건 제외` : ''}`;
+            }
+            if (cleanupBtn) {
+                if (settleTargets.length) {
+                    cleanupBtn.style.display = '';
+                    cleanupBtn.textContent = `선납·만료 일괄 정리 (${settleTargets.length}건)`;
+                } else {
+                    cleanupBtn.style.display = 'none';
+                }
             }
             if (!items.length) {
                 list.innerHTML = '<div class="recurring-empty">등록된 할부 내역이 없습니다. 아래에서 직접 추가해 주세요.</div>';
@@ -2256,11 +2341,39 @@
 
         window.toggleInstallmentPrepaid = async function (id, checked) {
             if (!window.requireFirebaseWrite()) { renderInstallmentList(); return; }
+            const item = getInstallmentTransactions().find(x => x.id === id);
+            if (!item) return;
+            if (checked) {
+                const totalAmount = parseAmount(item.totalAmount ?? item.amount);
+                const ok = confirm(`"${item.name || '할부 항목'}"을(를) 선납 처리할까요?\n처음 결제일(${item.startDate}) 기준 총 금액 ${formatWon(totalAmount)}이 거래내역에 1건 생성되고 할부 목록에서는 삭제됩니다.`);
+                if (!ok) { renderInstallmentList(); return; }
+                const res = await settleInstallmentsIntoTransactions([id]);
+                if (!res.ok) { renderInstallmentList(); return; }
+                renderInstallmentList(); renderAll();
+                showToast(res.addedCount
+                    ? '선납 처리 완료: 거래내역에 1건 생성하고 할부 목록에서 삭제했습니다.'
+                    : '이미 거래내역에 동일 내역이 있어 할부 목록에서만 삭제했습니다.');
+                return;
+            }
             const previous = window.installments;
-            window.installments = previous.map(item => item.id === id ? { ...item, prepaid: Boolean(checked) } : item);
+            window.installments = previous.map(x => x.id === id ? { ...x, prepaid: false } : x);
             if (!await window.saveDataToCloud()) { window.installments = previous; renderInstallmentList(); return; }
             renderInstallmentList(); renderAll();
-            showToast(checked ? '선납 처리했습니다. 할부 지출 합계에서 제외됩니다.' : '선납을 해제했습니다. 해당 월 지출에 다시 반영됩니다.');
+            showToast('선납을 해제했습니다. 해당 월 지출에 다시 반영됩니다.');
+        };
+
+        window.cleanupSettledInstallments = async function () {
+            if (!window.requireFirebaseWrite()) return;
+            const targets = getInstallmentTransactions().filter(item => item.prepaid === true || isInstallmentEnded(item));
+            if (!targets.length) { showToast('정리할 선납·만료 할부 내역이 없습니다.'); return; }
+            const prepaidCount = targets.filter(item => item.prepaid === true).length;
+            const endedCount = targets.length - prepaidCount;
+            const ok = confirm(`선납 ${prepaidCount}건, 기간 만료 ${endedCount}건(총 ${targets.length}건)을 거래내역(처음 결제일·총 금액 1건)으로 생성하고 할부 목록에서 삭제할까요?\n이미 같은 날짜·금액·내용으로 거래내역에 있는 항목은 중복 생성하지 않고 할부에서만 삭제합니다.`);
+            if (!ok) return;
+            const res = await settleInstallmentsIntoTransactions(targets.map(item => item.id));
+            if (!res.ok) return;
+            renderInstallmentList(); renderAll();
+            showToast(`총 ${res.settledCount}건 정리 완료 (거래내역 생성 ${res.addedCount}건${res.skippedCount ? `, 중복 제외 ${res.skippedCount}건` : ''})`);
         };
 
         let currentRecurringType = '저축';
