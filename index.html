@@ -1070,12 +1070,16 @@
             font-weight: 700;
             text-transform: uppercase;
             color: var(--text-muted);
-            text-align: left;
+            text-align: center;
             border-bottom: 1px solid var(--border-color);
+            border-right: 1px solid rgba(255, 255, 255, 0.07);
             position: sticky;
             top: 0;
             z-index: 10;
             white-space: nowrap;
+        }
+        th:last-child {
+            border-right: none;
         }
 
         select.header-filter-select {
@@ -1096,7 +1100,8 @@
             vertical-align: middle;
             outline: none;
             width: 100%;
-            text-align: left;
+            text-align: center;
+            text-align-last: center;
         }
 
         select.header-filter-select option {
@@ -1110,10 +1115,16 @@
         }
 
         th.th-type,
-        td.td-type,
-        th.th-amount,
+        th.th-amount {
+            text-align: center;
+        }
+
+        td.td-type {
+            text-align: center;
+        }
+
         td.td-amount {
-            text-align: left;
+            text-align: right;
         }
 
         .td-type .table-cell-input {
@@ -1124,8 +1135,12 @@
             padding: 10px 12px;
             font-size: 14px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            border-right: 1px solid rgba(255, 255, 255, 0.04);
             color: var(--text-main);
             vertical-align: middle;
+        }
+        td:last-child {
+            border-right: none;
         }
 
         tbody tr:hover td {
