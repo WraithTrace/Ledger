@@ -2614,10 +2614,25 @@
             setMonthEl('kpi-invest-month', mInv, false);
         };
 
+        function getSelectedYearMonthFilter() {
+            const yearSelectValue = document.getElementById('filter-year')?.value || 'all';
+            const customYearValue = document.getElementById('filter-year-custom')?.value.trim() || '';
+            const selectedYear = yearSelectValue === 'all'
+                ? null
+                : yearSelectValue === 'custom'
+                    ? (/^\d{4}$/.test(customYearValue) ? Number(customYearValue) : null)
+                    : (Number(yearSelectValue) || null);
+            const monthSelectValue = document.getElementById('filter-month')?.value || 'all';
+            const selectedMonth = monthSelectValue === 'all' ? null : (Number(monthSelectValue) || null);
+            return { selectedYear, selectedMonth };
+        }
+
         window.renderCharts = function () {
+            const { selectedYear, selectedMonth } = getSelectedYearMonthFilter();
             const monthlyData = {};
             for (let m = 1; m <= 12; m++) monthlyData[m] = { 수입: 0, 지출: 0, 저축: 0, 투자: 0 };
             window.transactions.forEach(t => {
+                if (selectedYear !== null && parseYear(t.date) !== selectedYear) return;
                 const m = parseMonth(t.date);
                 if (m && monthlyData[m] && t.type && monthlyData[m][t.type] !== undefined) {
                     if (t.type !== '지출' || !(Number(t.split) > 1)) monthlyData[m][t.type] += t.amount;
@@ -2625,15 +2640,16 @@
             });
 
             const labels = [], incomeData = [], expenseData = [], savingsData = [], investData = [];
-            const chartYear = (document.getElementById('filter-year')?.value !== 'all' && Number(document.getElementById('filter-year')?.value)) || (new Date()).getFullYear();
-            for (let m = 1; m <= 12; m++) {
+            const chartYear = selectedYear ?? (new Date()).getFullYear();
+            const monthsToRender = selectedMonth !== null ? [selectedMonth] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+            monthsToRender.forEach(m => {
                 labels.push(`${m}월`);
                 incomeData.push(monthlyData[m]['수입']);
                 const mInst = getInstallmentMonthlySum(chartYear, m);
                 expenseData.push(monthlyData[m]['지출'] + mInst);
                 savingsData.push(monthlyData[m]['저축']);
                 investData.push(monthlyData[m]['투자']);
-            }
+            });
 
             const ctx = document.getElementById('monthlyTrendChart');
             if (ctx && window.Chart) {
@@ -2669,18 +2685,25 @@
             const categorySums = Object.fromEntries(categoryPanels.map(({ type }) => [type, {}]));
             window.transactions.forEach(t => {
                 if (!categorySums[t.type]) return;
+                if (selectedYear !== null && parseYear(t.date) !== selectedYear) return;
+                if (selectedMonth !== null && parseMonth(t.date) !== selectedMonth) return;
                 const category = t.category || '기타';
                 if (t.type !== '지출' || !(Number(t.split) > 1)) categorySums[t.type][category] = (categorySums[t.type][category] || 0) + t.amount;
             });
 
-            // 할부 항목을 지출 카테고리 TOP에 반영
+            // 할부 항목을 선택된 연·월 필터에 맞춰 지출 카테고리 TOP에 반영
             if (getInstallmentTransactions().length) {
-                const now = new Date();
-                const curY = now.getFullYear();
-                const curM = now.getMonth() + 1;
-                const monthIndex = curY * 12 + curM - 1;
                 getInstallmentTransactions().forEach(tx => {
-                    const allocated = getInstallmentMonthAmount(tx, monthIndex);
+                    let allocated = 0;
+                    if (selectedMonth !== null) {
+                        allocated = getInstallmentMonthAmount(tx, chartYear * 12 + selectedMonth - 1);
+                    } else if (selectedYear !== null) {
+                        for (let m = 1; m <= 12; m++) {
+                            allocated += getInstallmentMonthAmount(tx, selectedYear * 12 + m - 1);
+                        }
+                    } else if (tx.prepaid !== true) {
+                        allocated = parseAmount(tx.totalAmount ?? tx.amount);
+                    }
                     if (allocated) {
                         const cat = tx.category || '할부';
                         categorySums['지출'][cat] = (categorySums['지출'][cat] || 0) + allocated;
@@ -2741,6 +2764,7 @@
             syncDropdowns();
             renderTable();
             renderKPIs();
+            renderCharts();
         }
 
         window.toggleEditRow = function (id) {
