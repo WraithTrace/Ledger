@@ -226,8 +226,8 @@
 
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(6, minmax(0, 1fr));
-            gap: 14px;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 12px;
             margin-bottom: 24px;
         }
 
@@ -248,6 +248,10 @@
             left: 0;
             width: 100%;
             height: 3px;
+        }
+
+        .kpi-cumulative::before {
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
         }
 
         .kpi-net::before {
@@ -290,6 +294,12 @@
             padding: 4px 12px;
             border-radius: 16px;
             display: inline-block;
+        }
+
+        .kpi-cumulative .kpi-badge {
+            background: rgba(56, 189, 248, 0.16);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.35);
         }
 
         .kpi-net .kpi-badge {
@@ -427,6 +437,10 @@
         .formula-option input { accent-color: var(--primary); }
         .formula-modal-note { color: var(--text-dim); font-size: 11px; line-height: 1.5; }
         .recurring-preview { flex: 1; min-width: 200px; margin-right: auto; color: var(--text-muted); font-size: 12px; }
+        @media (max-width: 1280px) {
+            .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        }
+
         @media (max-width: 1100px) {
             .recurring-plan-labels { display: none; }
             .recurring-plan-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -803,6 +817,10 @@
             table-layout: fixed;
             border-collapse: collapse;
             text-align: left;
+        }
+
+        @media (max-width: 1280px) {
+            .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         }
 
         @media (max-width: 1100px) {
@@ -1191,6 +1209,11 @@
         </header>
 
         <div class="kpi-grid">
+            <div class="kpi-card kpi-cumulative">
+                <div class="kpi-header"><span class="kpi-badge">총 누적자산</span></div>
+                <div class="kpi-amount" id="kpi-cumulative-amount">₩0</div>
+                <div class="kpi-sub"><span class="kpi-sub-dot" style="background:#38bdf8"></span>전체 기간 누적 기준</div>
+            </div>
             <div class="kpi-card kpi-net">
                 <div class="kpi-header"><span class="kpi-badge">총 자산</span><button class="btn kpi-manage-btn" onclick="openAssetFormulaModal()">+ 계산</button></div>
                 <div class="kpi-amount" id="kpi-net-amount">₩0</div>
@@ -2636,7 +2659,13 @@
             const { selectedYear, selectedMonth } = getSelectedYearMonthFilter();
 
             let inc = 0, exp = 0, sav = 0, inv = 0;
+            let allInc = 0, allExp = 0, allSav = 0, allInv = 0;
             window.transactions.forEach(t => {
+                if (t.type === '수입') allInc += t.amount;
+                else if (t.type === '지출' && !(Number(t.split) > 1)) allExp += t.amount;
+                else if (t.type === '저축') allSav += t.amount;
+                else if (t.type === '투자') allInv += t.amount;
+
                 if (selectedYear !== null && parseYear(t.date) !== selectedYear) return;
                 if (selectedMonth !== null && parseMonth(t.date) !== selectedMonth) return;
                 if (t.type === '수입') inc += t.amount;
@@ -2645,6 +2674,7 @@
                 else if (t.type === '투자') inv += t.amount;
             });
             const extrasTotal = (window.extras || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+            const allPeriodInstallments = getInstallmentTotalForPeriod(null);
 
             let periodInstallments = 0;
             if (selectedMonth !== null && selectedYear !== null) {
@@ -2662,6 +2692,13 @@
                 periodInstallments = getInstallmentTotalForPeriod(selectedYear);
             }
 
+            let cumulativeNet = 0;
+            if (window.assetFormula.income) cumulativeNet += allInc;
+            if (window.assetFormula.expense) cumulativeNet -= (allExp + allPeriodInstallments);
+            if (window.assetFormula.savings) cumulativeNet += allSav;
+            if (window.assetFormula.invest) cumulativeNet += allInv;
+            if (window.assetFormula.extras) cumulativeNet += extrasTotal;
+
             let net = 0;
             if (window.assetFormula.income) net += inc;
             if (window.assetFormula.expense) net -= (exp + periodInstallments);
@@ -2669,6 +2706,7 @@
             if (window.assetFormula.invest) net += inv;
             if (window.assetFormula.extras && selectedYear === null && selectedMonth === null) net += extrasTotal;
 
+            document.getElementById('kpi-cumulative-amount').textContent = formatWon(cumulativeNet);
             document.getElementById('kpi-net-amount').textContent = formatWon(net);
             document.getElementById('kpi-total-income').textContent = formatWon(inc);
 
