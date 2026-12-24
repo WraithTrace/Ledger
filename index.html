@@ -1753,14 +1753,10 @@
     <div class="recurring-modal-overlay" id="smart-settings-modal-overlay" onclick="if(event.target===this)closeSmartSettingsModal()">
         <div class="recurring-modal" role="dialog" aria-modal="true" aria-labelledby="smart-settings-modal-title">
             <div class="recurring-modal-heading">
-                <span id="smart-settings-modal-title">⚙️ 스마트 가계부 설정</span>
+                <span id="smart-settings-modal-title">📌 고정지출 관리</span>
                 <button class="btn" onclick="closeSmartSettingsModal()">닫기</button>
             </div>
-            <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
-                <button type="button" class="btn" id="smart-tab-fixed" onclick="switchSmartSettingsTab('fixed')">📌 고정지출</button>
-                <button type="button" class="btn" id="smart-tab-preset" onclick="switchSmartSettingsTab('preset')">⚡ 퀵 프리셋</button>
-            </div>
-            <div id="smart-settings-body" style="max-height:48vh;overflow:auto;"></div>
+            <div id="smart-settings-body" style="max-height:54vh;overflow:auto;"></div>
             <div class="recurring-modal-actions" id="smart-settings-footer" style="margin-top:14px;">
                 <button class="btn btn-primary" onclick="saveSmartSettings()">저장</button>
             </div>
@@ -4176,10 +4172,10 @@
         };
         window.switchSmartSettingsTab = function (tab) {
             currentSmartSettingsTab = tab;
-            ['fixed', 'preset'].forEach(t => {
-                const btn = document.getElementById(`smart-tab-${t}`);
-                if (btn) btn.className = t === tab ? 'btn btn-primary' : 'btn';
-            });
+            const titleEl = document.getElementById('smart-settings-modal-title');
+            if (titleEl) {
+                titleEl.textContent = tab === 'preset' ? '⚡ 퀵 프리셋 관리' : '📌 고정지출 관리';
+            }
             const body = document.getElementById('smart-settings-body');
             const footer = document.getElementById('smart-settings-footer');
             if (!body || !footer) return;
