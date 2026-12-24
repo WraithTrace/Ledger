@@ -1140,6 +1140,9 @@
             color: var(--text-main);
             vertical-align: middle;
         }
+        td:not(:nth-child(4)) {
+            white-space: nowrap;
+        }
         td:nth-child(4) {
             text-align: left;
             padding: 10px 12px;
@@ -1661,7 +1664,7 @@
                                             <option value="투자">투자</option>
                                         </select>
                                     </th>
-                                    <th style="width: 92px;">
+                                    <th style="width: 112px;">
                                         <select id="filter-category" class="header-filter-select"
                                             onchange="handleFilter()">
                                             <option value="all">카테고리</option>
@@ -1669,7 +1672,7 @@
                                     </th>
                                     <th>내용</th>
                                     <th class="th-amount" style="width: 112px;">금액</th>
-                                    <th style="width: 118px;">
+                                    <th style="width: 124px;">
                                         <select id="filter-method" class="header-filter-select"
                                             onchange="handleFilter()">
                                             <option value="all">결제방식</option>
