@@ -1194,7 +1194,6 @@
             <div class="kpi-card kpi-net">
                 <div class="kpi-header"><span class="kpi-badge">총 자산</span><button class="btn kpi-manage-btn" onclick="openAssetFormulaModal()">+ 계산</button></div>
                 <div class="kpi-amount" id="kpi-net-amount">₩0</div>
-                <div class="kpi-sub" id="kpi-net-period-label">선택 연도 잔액</div>
                 <div class="kpi-sub"><span class="kpi-sub-dot" style="background:var(--primary)"></span><span id="kpi-net-month-label">이번달 수입 - 지출</span>&nbsp;<span class="kpi-sub-val" id="kpi-net-month">₩0</span></div>
             </div>
             <div class="kpi-card kpi-income">
@@ -2631,8 +2630,15 @@
         };
 
         window.renderKPIs = function () {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const currentMonth = now.getMonth() + 1;
+            const { selectedYear, selectedMonth } = getSelectedYearMonthFilter();
+
             let inc = 0, exp = 0, sav = 0, inv = 0;
             window.transactions.forEach(t => {
+                if (selectedYear !== null && parseYear(t.date) !== selectedYear) return;
+                if (selectedMonth !== null && parseMonth(t.date) !== selectedMonth) return;
                 if (t.type === '수입') inc += t.amount;
                 else if (t.type === '지출' && !(Number(t.split) > 1)) exp += t.amount;
                 else if (t.type === '저축') sav += t.amount;
@@ -2640,38 +2646,36 @@
             });
             const extrasTotal = (window.extras || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
-            const now = new Date();
-            const currentYear = now.getFullYear();
-            const currentMonth = now.getMonth() + 1;
-            const yearSelectValue = document.getElementById('filter-year')?.value || String(currentYear);
-            const customYearValue = document.getElementById('filter-year-custom')?.value.trim() || '';
-            const selectedYear = yearSelectValue === 'all'
-                ? null
-                : yearSelectValue === 'custom'
-                    ? (/^\d{4}$/.test(customYearValue) ? Number(customYearValue) : null)
-                    : Number(yearSelectValue);
-            // 총 자산은 연도 필터와 무관하게 전체 거래 기간 누적으로 계산한다.
-            const allTimeInstallments = getInstallmentTotalForPeriod(null);
+            let periodInstallments = 0;
+            if (selectedMonth !== null && selectedYear !== null) {
+                periodInstallments = getInstallmentMonthlySum(selectedYear, selectedMonth);
+            } else if (selectedMonth !== null && selectedYear === null) {
+                periodInstallments = getInstallmentTransactions().reduce((sum, item) => {
+                    const period = getInstallmentPeriod(item);
+                    if (!period) return sum;
+                    for (let mIdx = period.startMonth; mIdx <= period.endMonth; mIdx++) {
+                        if ((mIdx % 12) + 1 === selectedMonth) sum += getInstallmentMonthAmount(item, mIdx);
+                    }
+                    return sum;
+                }, 0);
+            } else {
+                periodInstallments = getInstallmentTotalForPeriod(selectedYear);
+            }
 
             let net = 0;
-            window.transactions.forEach(t => {
-                if (t.type === '수입' && window.assetFormula.income) net += t.amount;
-                else if (t.type === '지출' && window.assetFormula.expense && !(Number(t.split) > 1)) net -= t.amount;
-                else if (t.type === '저축' && window.assetFormula.savings) net += t.amount;
-                else if (t.type === '투자' && window.assetFormula.invest) net += t.amount;
-            });
-            if (window.assetFormula.extras) net += extrasTotal;
-            if (window.assetFormula.expense) net -= allTimeInstallments;
+            if (window.assetFormula.income) net += inc;
+            if (window.assetFormula.expense) net -= (exp + periodInstallments);
+            if (window.assetFormula.savings) net += sav;
+            if (window.assetFormula.invest) net += inv;
+            if (window.assetFormula.extras && selectedYear === null && selectedMonth === null) net += extrasTotal;
 
             document.getElementById('kpi-net-amount').textContent = formatWon(net);
-            const periodLabel = document.getElementById('kpi-net-period-label');
-            if (periodLabel) periodLabel.textContent = '전체 기간 누적 기준';
             document.getElementById('kpi-total-income').textContent = formatWon(inc);
-            
-            // 총 지출: 거래내역 지출 + 할부 지출 합산
-            const totalExpWithInst = exp + allTimeInstallments;
+
+            // 총 지출: 선택 기간 거래내역 지출 + 할부 지출 합산
+            const totalExpWithInst = exp + periodInstallments;
             document.getElementById('kpi-total-expense').textContent = formatWon(totalExpWithInst);
-            
+
             document.getElementById('kpi-total-savings').textContent = formatWon(sav);
             document.getElementById('kpi-total-invest').textContent = formatWon(inv);
             document.getElementById('kpi-total-other').textContent = formatWon(extrasTotal);
@@ -2696,8 +2700,7 @@
                 el.className = 'kpi-sub-val' + (signed ? (val >= 0 ? ' kpi-sub-pos' : ' kpi-sub-neg') : '');
             };
 
-            const selectedMonthValue = document.getElementById('filter-month')?.value || 'all';
-            const netMonth = selectedMonthValue === 'all' ? currentMonth : Number(selectedMonthValue);
+            const netMonth = selectedMonth === null ? currentMonth : selectedMonth;
             const netYear = selectedYear === null ? currentYear : selectedYear;
             let netMonthIncome = 0, netMonthExpense = 0;
             window.transactions.forEach(t => {
