@@ -1717,22 +1717,6 @@
 
                 <div class="card">
                     <div class="card-title">
-                        <span>🎯 카테고리별 월 예산</span>
-                        <button class="btn kpi-manage-btn" onclick="openSmartSettingsModal('budget')">설정</button>
-                    </div>
-                    <div class="cat-list" id="smart-budget-list"></div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title">
-                        <span>💳 결제수단별 청구 예정 · 실적</span>
-                        <button class="btn kpi-manage-btn" onclick="openSmartSettingsModal('card')">실적 설정</button>
-                    </div>
-                    <div class="cat-list" id="smart-card-list"></div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title">
                         <span>📊 수입 카테고리 TOP</span>
                         <span style="font-size: 11px; color: var(--text-dim);">수입 기준</span>
                     </div>
@@ -1773,8 +1757,6 @@
                 <button class="btn" onclick="closeSmartSettingsModal()">닫기</button>
             </div>
             <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
-                <button type="button" class="btn" id="smart-tab-budget" onclick="switchSmartSettingsTab('budget')">🎯 월 예산</button>
-                <button type="button" class="btn" id="smart-tab-card" onclick="switchSmartSettingsTab('card')">💳 카드 실적</button>
                 <button type="button" class="btn" id="smart-tab-fixed" onclick="switchSmartSettingsTab('fixed')">📌 고정지출</button>
                 <button type="button" class="btn" id="smart-tab-preset" onclick="switchSmartSettingsTab('preset')">⚡ 퀵 프리셋</button>
             </div>
@@ -4183,7 +4165,7 @@
         window.selectCalendarDay = function (day) { renderCalendarView(day); };
 
         window.openSmartSettingsModal = function (tab) {
-            currentSmartSettingsTab = tab || 'budget';
+            currentSmartSettingsTab = (tab === 'preset') ? 'preset' : 'fixed';
             const overlay = document.getElementById('smart-settings-modal-overlay');
             if (!overlay) return;
             overlay.classList.add('open');
@@ -4194,7 +4176,7 @@
         };
         window.switchSmartSettingsTab = function (tab) {
             currentSmartSettingsTab = tab;
-            ['budget', 'card', 'fixed', 'preset'].forEach(t => {
+            ['fixed', 'preset'].forEach(t => {
                 const btn = document.getElementById(`smart-tab-${t}`);
                 if (btn) btn.className = t === tab ? 'btn btn-primary' : 'btn';
             });
