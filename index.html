@@ -1124,7 +1124,7 @@
         }
 
         td.td-amount {
-            text-align: right;
+            text-align: center;
         }
 
         .td-type .table-cell-input {
@@ -1132,12 +1132,17 @@
         }
 
         td {
-            padding: 10px 12px;
+            padding: 10px 8px;
             font-size: 14px;
+            text-align: center;
             border-bottom: 1px solid rgba(255, 255, 255, 0.04);
             border-right: 1px solid rgba(255, 255, 255, 0.04);
             color: var(--text-main);
             vertical-align: middle;
+        }
+        td:nth-child(4) {
+            text-align: left;
+            padding: 10px 12px;
         }
         td:last-child {
             border-right: none;
@@ -1646,8 +1651,8 @@
                         <table id="transaction-table">
                             <thead>
                                 <tr>
-                                    <th style="width: 160px;">날짜</th>
-                                    <th class="th-type" style="width: 100px;">
+                                    <th style="width: 134px;">날짜</th>
+                                    <th class="th-type" style="width: 72px;">
                                         <select id="filter-type" class="header-filter-select" onchange="handleFilter()">
                                             <option value="all">구분</option>
                                             <option value="수입">수입</option>
@@ -1656,21 +1661,21 @@
                                             <option value="투자">투자</option>
                                         </select>
                                     </th>
-                                    <th style="width: 130px;">
+                                    <th style="width: 92px;">
                                         <select id="filter-category" class="header-filter-select"
                                             onchange="handleFilter()">
                                             <option value="all">카테고리</option>
                                         </select>
                                     </th>
                                     <th>내용</th>
-                                    <th class="th-amount" style="width: 125px;">금액</th>
-                                    <th style="width: 135px;">
+                                    <th class="th-amount" style="width: 112px;">금액</th>
+                                    <th style="width: 118px;">
                                         <select id="filter-method" class="header-filter-select"
                                             onchange="handleFilter()">
                                             <option value="all">결제방식</option>
                                         </select>
                                     </th>
-                                    <th class="th-actions" style="width: 75px;">관리</th>
+                                    <th class="th-actions" style="width: 66px;">관리</th>
                                 </tr>
                             </thead>
                             <tbody id="table-body"></tbody>
