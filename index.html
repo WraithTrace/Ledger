@@ -16,8 +16,8 @@
         :root {
             --bg-primary: #090d16;
             --bg-secondary: #0f172a;
-            --bg-card: rgba(22, 30, 49, 0.72);
-            --bg-card-hover: rgba(30, 41, 67, 0.85);
+            --bg-card: rgba(22, 30, 49, 0.92);
+            --bg-card-hover: rgba(30, 41, 67, 0.96);
             --border-color: rgba(255, 255, 255, 0.08);
             --border-active: rgba(99, 102, 241, 0.5);
             --text-main: #f8fafc;
@@ -165,7 +165,6 @@
             border: 1px solid var(--border-color);
             background: rgba(255, 255, 255, 0.05);
             color: var(--text-main);
-            backdrop-filter: blur(8px);
         }
 
         .btn:hover {
@@ -234,7 +233,6 @@
 
         .kpi-card {
             background: var(--bg-card);
-            backdrop-filter: blur(16px);
             border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
             padding: 20px 18px;
@@ -515,7 +513,6 @@
 
         .card {
             background: var(--bg-card);
-            backdrop-filter: blur(16px);
             border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
             padding: 20px;
@@ -1004,7 +1001,6 @@
             right: 0;
             bottom: 0;
             background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(8px);
             display: none;
             align-items: center;
             justify-content: center;
@@ -1332,7 +1328,7 @@
                                     <path
                                         d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
                                 </svg>
-                                <input type="text" id="search-input" placeholder="검색어 입력..." oninput="handleFilter()" />
+                                <input type="text" id="search-input" placeholder="검색어 입력..." oninput="scheduleSearchFilter()" />
                             </div>
                             <select id="filter-year" onchange="handleYearFilterChange()" style="padding:7px 8px;">
                                 <option value="all">전체 연도</option>
@@ -1401,6 +1397,7 @@
                     </div>
                     <div class="table-footer">
                         <span id="table-summary-info">조회 결과: 0건</span>
+                        <button type="button" class="btn" id="table-show-more-btn" onclick="showMoreTransactions()" style="display:none;padding:4px 10px;font-size:12px;">더 보기</button>
                         <span id="table-sum-info" style="font-weight:700; color:var(--text-main);">합계: ₩0</span>
                     </div>
                 </div>
@@ -1862,7 +1859,9 @@
         });
 
         window.addEventListener('scroll', () => {
-            document.querySelectorAll('.table-autocomplete.open').forEach(wrapper => {
+            const openWrappers = document.getElementsByClassName('table-autocomplete open');
+            if (!openWrappers.length) return;
+            Array.from(openWrappers).forEach(wrapper => {
                 const input = wrapper.querySelector('input');
                 if (input) window.showTableAutocomplete(input);
             });
@@ -2626,10 +2625,10 @@
             });
 
             const labels = [], incomeData = [], expenseData = [], savingsData = [], investData = [];
+            const chartYear = (document.getElementById('filter-year')?.value !== 'all' && Number(document.getElementById('filter-year')?.value)) || (new Date()).getFullYear();
             for (let m = 1; m <= 12; m++) {
                 labels.push(`${m}월`);
                 incomeData.push(monthlyData[m]['수입']);
-                const chartYear = (document.getElementById('filter-year')?.value !== 'all' && Number(document.getElementById('filter-year')?.value)) || (new Date()).getFullYear();
                 const mInst = getInstallmentMonthlySum(chartYear, m);
                 expenseData.push(monthlyData[m]['지출'] + mInst);
                 savingsData.push(monthlyData[m]['저축']);
@@ -2638,19 +2637,27 @@
 
             const ctx = document.getElementById('monthlyTrendChart');
             if (ctx && window.Chart) {
-                if (monthlyChartInstance) monthlyChartInstance.destroy();
-                monthlyChartInstance = new Chart(ctx.getContext('2d'), {
-                    type: 'bar',
-                    data: {
-                        labels, datasets: [
-                            { label: '수입', data: incomeData, backgroundColor: 'rgba(244, 63, 94, 0.7)' },
-                            { label: '지출', data: expenseData, backgroundColor: 'rgba(59, 130, 246, 0.7)' },
-                            { label: '저축', data: savingsData, backgroundColor: 'rgba(16, 185, 129, 0.7)' },
-                            { label: '투자', data: investData, backgroundColor: 'rgba(234, 179, 8, 0.7)' }
-                        ]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false }
-                });
+                if (monthlyChartInstance) {
+                    monthlyChartInstance.data.labels = labels;
+                    monthlyChartInstance.data.datasets[0].data = incomeData;
+                    monthlyChartInstance.data.datasets[1].data = expenseData;
+                    monthlyChartInstance.data.datasets[2].data = savingsData;
+                    monthlyChartInstance.data.datasets[3].data = investData;
+                    monthlyChartInstance.update('none');
+                } else {
+                    monthlyChartInstance = new Chart(ctx.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels, datasets: [
+                                { label: '수입', data: incomeData, backgroundColor: 'rgba(244, 63, 94, 0.7)' },
+                                { label: '지출', data: expenseData, backgroundColor: 'rgba(59, 130, 246, 0.7)' },
+                                { label: '저축', data: savingsData, backgroundColor: 'rgba(16, 185, 129, 0.7)' },
+                                { label: '투자', data: investData, backgroundColor: 'rgba(234, 179, 8, 0.7)' }
+                            ]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+                }
             }
 
             const categoryPanels = [
@@ -2713,7 +2720,24 @@
             });
         }
 
+        let tableDisplayLimit = 100;
+        let searchFilterTimer = 0;
+
+        window.scheduleSearchFilter = function () {
+            if (searchFilterTimer) clearTimeout(searchFilterTimer);
+            searchFilterTimer = setTimeout(() => {
+                searchFilterTimer = 0;
+                window.handleFilter();
+            }, 150);
+        }
+
+        window.showMoreTransactions = function () {
+            tableDisplayLimit += 100;
+            renderTable();
+        }
+
         window.handleFilter = function () {
+            tableDisplayLimit = 100;
             syncDropdowns();
             renderTable();
             renderKPIs();
@@ -2758,7 +2782,7 @@
                     if (selectedMonth !== 'all' && parseMonth(item.date) !== parseInt(selectedMonth, 10)) return false;
                     if (selectedCat !== 'all' && item.category !== selectedCat) return false;
                     if (selectedMethod !== 'all' && item.method !== selectedMethod) return false;
-                    if (query && !JSON.stringify(item).toLowerCase().includes(query)) return false;
+                    if (query && ![item.date, item.type, item.category, item.merchant, item.serviceProvider, item.desc, item.method, item.amount].some(v => v !== null && v !== undefined && String(v).toLowerCase().includes(query))) return false;
                 }
                 return true;
             });
@@ -2775,27 +2799,27 @@
 
             const tbody = document.getElementById('table-body');
             if (!tbody) return;
-            tbody.innerHTML = '';
             let total = 0;
+            filtered.forEach(item => { total += item.amount; });
 
-            filtered.forEach(item => {
-                total += item.amount;
-                const tr = document.createElement('tr');
+            const defaultAllowedCats = [...new Set(['수입', '지출', '저축', '투자'].flatMap(type => window.categories[type] || []))];
+            const allowedMethods = window.categories.method || [];
+            const visibleRows = filtered.slice(0, tableDisplayLimit);
+
+            tbody.innerHTML = visibleRows.map(item => {
                 const isEditing = window.editingRows.has(item.id);
-
                 const allowedCats = item.type && window.categories[item.type]
                     ? window.categories[item.type]
-                    : [...new Set(['수입', '지출', '저축', '투자'].flatMap(type => window.categories[type] || []))];
-                const allowedMethods = window.categories.method || [];
+                    : defaultAllowedCats;
 
                 if (isEditing) {
-                    let catMenuId = `cat-list-${item.id}`;
-                    let methodMenuId = `method-list-${item.id}`;
+                    const catMenuId = `cat-list-${item.id}`;
+                    const methodMenuId = `method-list-${item.id}`;
                     const typeOptionsHtml = buildTableAutocompleteOptions(['수입', '지출', '저축', '투자']);
                     const catOptionsHtml = buildTableAutocompleteOptions(allowedCats);
                     const methodOptionsHtml = buildTableAutocompleteOptions(allowedMethods);
 
-                    tr.innerHTML = `
+                    return `<tr>
                         <td class="td-date"><input type="date" class="table-cell-input" min="0001-01-01" max="9999-12-31" value="${escapeHtml(formatToInputDate(item.date))}" onchange="updateTransactionField('${item.id}', 'date', this.value)" /></td>
                         <td class="td-type">
                             <div class="table-autocomplete">
@@ -2827,23 +2851,32 @@
                             <button class="btn-icon" onclick="toggleEditRow('${item.id}')" title="수정 완료">✅</button>
                             <button class="btn-icon btn-icon-del" onclick="deleteTransaction('${item.id}')" title="삭제">🗑️</button>
                         </td>
-                    `;
-                } else {
-                    tr.innerHTML = `
-                        <td class="td-date">${escapeHtml(item.date)}</td>
-                        <td class="td-type"><span class="badge-tag tag-${escapeHtml(item.type)}">${escapeHtml(item.type || '-')}</span></td>
-                        <td>${escapeHtml(item.category || '-')}</td>
-                        <td>${renderTransactionContent(item)}</td>
-                        <td class="td-amount">${formatWon(item.amount)}</td>
-                        <td>${escapeHtml(item.method || '-')}</td>
-                        <td class="td-actions" style="white-space:nowrap;">
-                            <button class="btn-icon" onclick="toggleEditRow('${item.id}')" title="수정">✏️</button>
-                            <button class="btn-icon btn-icon-del" onclick="deleteTransaction('${item.id}')" title="삭제">🗑️</button>
-                        </td>
-                    `;
+                    </tr>`;
                 }
-                tbody.appendChild(tr);
-            });
+                return `<tr>
+                    <td class="td-date">${escapeHtml(item.date)}</td>
+                    <td class="td-type"><span class="badge-tag tag-${escapeHtml(item.type)}">${escapeHtml(item.type || '-')}</span></td>
+                    <td>${escapeHtml(item.category || '-')}</td>
+                    <td>${renderTransactionContent(item)}</td>
+                    <td class="td-amount">${formatWon(item.amount)}</td>
+                    <td>${escapeHtml(item.method || '-')}</td>
+                    <td class="td-actions" style="white-space:nowrap;">
+                        <button class="btn-icon" onclick="toggleEditRow('${item.id}')" title="수정">✏️</button>
+                        <button class="btn-icon btn-icon-del" onclick="deleteTransaction('${item.id}')" title="삭제">🗑️</button>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            const remaining = filtered.length - visibleRows.length;
+            const showMoreBtn = document.getElementById('table-show-more-btn');
+            if (showMoreBtn) {
+                if (remaining > 0) {
+                    showMoreBtn.style.display = '';
+                    showMoreBtn.textContent = `더 보기 (+${Math.min(100, remaining)}건 / 남은 ${remaining}건)`;
+                } else {
+                    showMoreBtn.style.display = 'none';
+                }
+            }
 
             document.getElementById('table-summary-info').textContent = `조회 결과: ${filtered.length}건`;
             document.getElementById('table-sum-info').textContent = `합계: ${formatWon(total)}`;
