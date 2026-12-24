@@ -420,9 +420,9 @@
         .recurring-saved-list { display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto; }
         .recurring-saved-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--border-color); border-radius: 8px; font-size: 12px; }
         .recurring-saved-info { flex: 1; min-width: 0; color: var(--text-muted); }
-        .installment-entry-row { display:grid; grid-template-columns:125px 65px minmax(115px,.85fr) minmax(130px,1fr) minmax(130px,1fr) minmax(170px,1.3fr) 120px 78px minmax(145px,1fr) auto; gap:8px; align-items:center; padding:12px; background:rgba(0,0,0,.28); border:1px solid var(--border-color); border-radius:10px; }
+        .installment-entry-row { display:grid; grid-template-columns:125px 65px minmax(115px,.85fr) minmax(180px,1.3fr) minmax(160px,1.2fr) 120px 78px minmax(145px,1fr) auto; gap:8px; align-items:center; padding:12px; background:rgba(0,0,0,.28); border:1px solid var(--border-color); border-radius:10px; }
         .installment-entry-row > * { min-width:0; width:100%; }
-        .installment-entry-labels { display:grid; grid-template-columns:125px 65px minmax(115px,.85fr) minmax(130px,1fr) minmax(130px,1fr) minmax(170px,1.3fr) 120px 78px minmax(145px,1fr) auto; gap:8px; padding:0 12px; color:var(--text-dim); font-size:12px; font-weight:600; }
+        .installment-entry-labels { display:grid; grid-template-columns:125px 65px minmax(115px,.85fr) minmax(180px,1.3fr) minmax(160px,1.2fr) 120px 78px minmax(145px,1fr) auto; gap:8px; padding:0 12px; color:var(--text-dim); font-size:12px; font-weight:600; }
         .installment-saved-item { display:grid; grid-template-columns:105px 55px minmax(95px,.8fr) minmax(230px,1.6fr) 115px 72px 72px minmax(175px,1.2fr) 64px; gap:10px; align-items:center; padding:13px 14px; background:rgba(0,0,0,.28); border:1px solid var(--border-color); border-radius:8px; font-size:13px; }
         .installment-saved-item > * { min-width:0; }
         .installment-saved-item .installment-item-name { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
@@ -512,8 +512,8 @@
 
         .workspace-grid {
             display: grid;
-            grid-template-columns: minmax(0, 3fr) minmax(320px, 1fr);
-            gap: 16px;
+            grid-template-columns: minmax(0, 1fr) calc((100% - 36px) / 4);
+            gap: 12px;
             align-items: start;
         }
 
@@ -701,8 +701,8 @@
 
         .transaction-content-fields {
             display: grid;
-            grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(0, 1.5fr);
-            gap: 8px;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 6px;
             min-width: 0;
         }
 
@@ -1541,16 +1541,15 @@
                 <div class="recurring-modal-heading"><span id="installment-modal-title">💳 할부 내역 직접 관리</span><button class="btn" onclick="closeInstallmentModal()">닫기</button></div>
                 <p class="recurring-modal-intro">여기에 저장한 할부는 거래내역에 새 행을 만들지 않습니다. 총 금액을 개월수로 나눠 시작월부터 해당 월의 총 지출에만 반영합니다.</p>
                 <div class="recurring-section-title" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><span>등록된 할부</span><div style="display:flex;align-items:center;gap:10px;"><span id="installment-summary-text" style="font-size:12px;color:var(--expense-color);font-weight:600;"></span><button type="button" class="btn" id="installment-cleanup-btn" onclick="cleanupSettledInstallments()" style="display:none;padding:4px 10px;font-size:12px;">선납·만료 일괄 정리</button></div></div>
-                <div class="installment-saved-labels"><span>날짜</span><span>구분</span><span>카테고리</span><span>내용 · 구매처 · 판매처</span><span>거래금액</span><span>개월수</span><span>선납</span><span>결제방식 · 월 납부액</span><span>관리</span></div>
+                <div class="installment-saved-labels"><span>날짜</span><span>구분</span><span>카테고리</span><span>구매처·판매처 / 내용</span><span>거래금액</span><span>개월수</span><span>선납</span><span>결제방식 · 월 납부액</span><span>관리</span></div>
                 <div class="recurring-saved-list" id="installment-saved-list" style="max-height:35vh;overflow:auto;"></div>
                 <div class="recurring-section-title" id="installment-form-title">새 할부 등록</div>
-                <div class="installment-entry-labels"><span>날짜</span><span>구분</span><span>카테고리</span><span>구매처</span><span>판매처</span><span>내용</span><span>거래금액</span><span>개월수</span><span>결제방식</span><span></span></div>
+                <div class="installment-entry-labels"><span>날짜</span><span>구분</span><span>카테고리</span><span>구매처, 판매처</span><span>내용</span><span>거래금액</span><span>개월수</span><span>결제방식</span><span></span></div>
                 <div class="installment-entry-row">
                     <input type="date" class="table-cell-input" id="inst-input-start" min="0001-01-01" max="9999-12-31" aria-label="할부 시작일" oninput="updateInstallmentPreview()">
                     <input type="text" class="table-cell-input" value="지출" aria-label="구분" readonly>
                     <select class="table-cell-input" id="inst-input-category" aria-label="지출 카테고리"></select>
-                    <input type="text" class="table-cell-input" id="inst-input-merchant" placeholder="구매처" maxlength="80" aria-label="구매처">
-                    <input type="text" class="table-cell-input" id="inst-input-provider" placeholder="판매처" maxlength="80" aria-label="판매처">
+                    <input type="text" class="table-cell-input" id="inst-input-party" placeholder="예: 네이버, @@스토어" maxlength="160" aria-label="구매처, 판매처">
                     <input type="text" class="table-cell-input" id="inst-input-name" placeholder="내용" maxlength="80" aria-label="내용">
                     <input type="number" min="1" step="1" class="table-cell-input" id="inst-input-amount" placeholder="거래금액" aria-label="총 거래금액" oninput="updateInstallmentPreview()">
                     <input type="number" min="2" max="120" class="table-cell-input" id="inst-input-months" placeholder="개월수" aria-label="개월수" oninput="updateInstallmentPreview()">
@@ -2609,7 +2608,8 @@
                 const endDate = item.endDate ? escapeHtml(item.endDate) : '';
                 const prepaid = item.prepaid === true;
                 const rowClass = prepaid ? 'installment-saved-item installment-prepaid' : 'installment-saved-item';
-                return `<div class="${rowClass}"><span class="installment-item-detail installment-crossout">${escapeHtml(item.startDate || '')}</span><span class="installment-item-detail installment-crossout">지출</span><span class="installment-item-detail installment-crossout">${category}</span><div class="installment-saved-content"><strong class="installment-item-name installment-crossout" title="${name}">${name}</strong><span class="installment-party-line installment-crossout">구매처 ${escapeHtml(item.merchant || '-')} · 판매처 ${escapeHtml(item.serviceProvider || '-')}</span></div><strong class="installment-crossout">${total}</strong><span class="installment-item-detail installment-crossout">${months}개월</span><label class="installment-prepaid-toggle"><input type="checkbox" ${prepaid ? 'checked' : ''} aria-label="${name} 선납 처리" onchange="toggleInstallmentPrepaid('${id}', this.checked)"><span>선납</span></label><span class="installment-item-detail installment-payment-cell installment-crossout"><span>${escapeHtml(item.method || '-')}</span><span class="installment-payment-sub">월 ${formatWon(monthly)}${endDate ? ` · 종료 ${endDate}` : ''}</span></span><span class="installment-icon-actions"><button class="btn-icon" type="button" onclick="editInstallment('${id}')" title="수정" aria-label="할부 수정">✏️</button><button class="btn-icon btn-icon-del" type="button" onclick="deleteInstallment('${id}')" title="삭제" aria-label="할부 삭제">🗑️</button></span></div>`;
+                const party = formatPartyText(item.merchant, item.serviceProvider);
+                return `<div class="${rowClass}"><span class="installment-item-detail installment-crossout">${escapeHtml(item.startDate || '')}</span><span class="installment-item-detail installment-crossout">지출</span><span class="installment-item-detail installment-crossout">${category}</span><div class="installment-saved-content"><span class="installment-party-line installment-crossout" style="margin-top:0;color:var(--text-main);font-weight:600;">${escapeHtml(party || '-')}</span><strong class="installment-item-name installment-crossout" style="margin-top:3px;font-weight:500;color:var(--text-muted);" title="${name}">${name}</strong></div><strong class="installment-crossout">${total}</strong><span class="installment-item-detail installment-crossout">${months}개월</span><label class="installment-prepaid-toggle"><input type="checkbox" ${prepaid ? 'checked' : ''} aria-label="${name} 선납 처리" onchange="toggleInstallmentPrepaid('${id}', this.checked)"><span>선납</span></label><span class="installment-item-detail installment-payment-cell installment-crossout"><span>${escapeHtml(item.method || '-')}</span><span class="installment-payment-sub">월 ${formatWon(monthly)}${endDate ? ` · 종료 ${endDate}` : ''}</span></span><span class="installment-icon-actions"><button class="btn-icon" type="button" onclick="editInstallment('${id}')" title="수정" aria-label="할부 수정">✏️</button><button class="btn-icon btn-icon-del" type="button" onclick="deleteInstallment('${id}')" title="삭제" aria-label="할부 삭제">🗑️</button></span></div>`;
             }).join('');
         }
 
@@ -2625,7 +2625,7 @@
         };
 
         window.resetInstallmentForm = function () {
-            ['inst-input-name','inst-input-merchant','inst-input-provider','inst-input-amount','inst-input-months','inst-input-start','inst-edit-id'].forEach(id => {
+            ['inst-input-name','inst-input-party','inst-input-amount','inst-input-months','inst-input-start','inst-edit-id'].forEach(id => {
                 const input = document.getElementById(id); if (input) input.value = '';
             });
             populateInstallmentSelects();
@@ -2640,8 +2640,7 @@
             if (!item) return;
             populateInstallmentSelects(item.category || '', item.method || '');
             document.getElementById('inst-input-name').value = item.name || '';
-            document.getElementById('inst-input-merchant').value = item.merchant || '';
-            document.getElementById('inst-input-provider').value = item.serviceProvider || '';
+            document.getElementById('inst-input-party').value = formatPartyText(item.merchant, item.serviceProvider);
             document.getElementById('inst-input-amount').value = parseAmount(item.totalAmount ?? item.amount);
             document.getElementById('inst-input-months').value = item.months || '';
             document.getElementById('inst-input-start').value = item.startDate || '';
@@ -2653,8 +2652,7 @@
         window.saveInstallment = async function () {
             if (!window.requireFirebaseWrite()) return;
             const name = document.getElementById('inst-input-name').value.trim();
-            const merchant = document.getElementById('inst-input-merchant').value.trim();
-            const serviceProvider = document.getElementById('inst-input-provider').value.trim();
+            const { merchant, serviceProvider } = parsePartyText(document.getElementById('inst-input-party')?.value);
             const category = document.getElementById('inst-input-category').value.trim();
             const method = document.getElementById('inst-input-method').value.trim();
             const totalAmount = parseAmount(document.getElementById('inst-input-amount').value);
@@ -3337,8 +3335,7 @@
                         </td>
                         <td>
                             <div class="transaction-content-fields">
-                                <input type="text" class="table-cell-input" value="${escapeHtml(item.merchant || '')}" onchange="updateTransactionField('${item.id}', 'merchant', this.value)" placeholder="구매처 (예: 네이버)" aria-label="구매처" />
-                                <input type="text" class="table-cell-input" value="${escapeHtml(item.serviceProvider || '')}" onchange="updateTransactionField('${item.id}', 'serviceProvider', this.value)" placeholder="판매처 (예: 더푸름)" aria-label="판매처" />
+                                <input type="text" class="table-cell-input" value="${escapeHtml(formatPartyText(item.merchant, item.serviceProvider))}" onchange="updateTransactionField('${item.id}', 'party', this.value)" placeholder="구매처, 판매처 (예: 네이버, @@스토어)" aria-label="구매처, 판매처" />
                                 <input type="text" class="table-cell-input content-detail" value="${escapeHtml(item.desc || '')}" onchange="updateTransactionField('${item.id}', 'desc', this.value)" placeholder="품목/내용" aria-label="품목 또는 내용" />
                             </div>
                         </td>
@@ -3404,15 +3401,32 @@
             showToast('새 행이 추가되었습니다.');
         }
 
+        function formatPartyText(merchant, serviceProvider) {
+            return [merchant, serviceProvider]
+                .map(v => String(v || '').trim())
+                .filter(Boolean)
+                .join(', ');
+        }
+
+        function parsePartyText(raw) {
+            const text = String(raw || '').trim();
+            if (!text) return { merchant: '', serviceProvider: '' };
+            const idx = text.indexOf(',');
+            if (idx === -1) return { merchant: text, serviceProvider: '' };
+            return {
+                merchant: text.slice(0, idx).trim(),
+                serviceProvider: text.slice(idx + 1).trim()
+            };
+        }
+
         function renderTransactionContent(item) {
-            const parts = [
-                ['구매처', item.merchant],
-                ['판매처', item.serviceProvider],
-                ['내용', item.desc]
-            ].filter(([, value]) => String(value || '').trim());
-            if (!parts.length) return '-';
-            if (parts.length === 1 && parts[0][0] === '내용') return escapeHtml(parts[0][1]);
-            return `<div class="transaction-content-view">${parts.map(([label, value]) => `<div class="content-part"><span class="content-part-label">${label}</span>${escapeHtml(value)}</div>`).join('')}</div>`;
+            const party = formatPartyText(item.merchant, item.serviceProvider);
+            const desc = String(item.desc || '').trim();
+            if (!party && !desc) return '-';
+            if (party && desc) {
+                return `<div class="transaction-content-view"><div class="content-part" style="color:var(--text-main);font-weight:500;">${escapeHtml(party)}</div><div class="content-part" style="color:var(--text-muted);">${escapeHtml(desc)}</div></div>`;
+            }
+            return `<div class="transaction-content-view"><div class="content-part">${escapeHtml(party || desc)}</div></div>`;
         }
 
         window.updateTransactionField = function (id, field, val) {
@@ -3429,6 +3443,10 @@
                 item.split = parseInt(val, 10) || 1;
             } else if (field === 'amount') {
                 item.amount = parseAmount(val);
+            } else if (field === 'party') {
+                const parsed = parsePartyText(val);
+                item.merchant = parsed.merchant;
+                item.serviceProvider = parsed.serviceProvider;
             } else if (field === 'type') {
                 item.type = normalizeType(val);
                 const categoryList = document.getElementById(`cat-list-${id}`);
@@ -3441,6 +3459,7 @@
 
             saveDataToCloud();
             renderKPIs();
+            renderSmartInsights();
             renderCharts();
             syncDropdowns();
         }
@@ -4095,15 +4114,19 @@
             if (detailList) {
                 detailList.innerHTML = dayItems.length === 0
                     ? '<div class="cat-empty">이 날짜에는 등록된 거래내역이 없습니다.</div>'
-                    : dayItems.map(item => `
+                    : dayItems.map(item => {
+                        const party = formatPartyText(item.merchant, item.serviceProvider);
+                        const label = [party, item.desc].filter(Boolean).join(' · ') || item.category || '-';
+                        return `
                         <div class="cal-detail-item">
                             <div>
                                 <strong style="color:${getTypeColor(item.type)};">[${escapeHtml(item.type)}]</strong>
-                                <span>${escapeHtml(item.desc || item.category || '-')}</span>
+                                <span>${escapeHtml(label)}</span>
                                 <span style="color:var(--text-dim);margin-left:6px;">${escapeHtml(item.category || '')}${item.method ? ' · ' + escapeHtml(item.method) : ''}</span>
                             </div>
                             <strong style="color:${getTypeColor(item.type)};">${formatWon(item.amount)}</strong>
-                        </div>`).join('');
+                        </div>`;
+                    }).join('');
             }
         }
         window.selectCalendarDay = function (day) { renderCalendarView(day); };
