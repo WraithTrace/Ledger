@@ -251,7 +251,7 @@
         }
 
         .kpi-cumulative::before {
-            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            background: #ffffff;
         }
 
         .kpi-net::before {
@@ -275,7 +275,7 @@
         }
 
         .kpi-other::before {
-            background: #a78bfa;
+            background: #000000;
         }
 
         .kpi-header {
@@ -297,9 +297,9 @@
         }
 
         .kpi-cumulative .kpi-badge {
-            background: rgba(56, 189, 248, 0.16);
-            color: #38bdf8;
-            border: 1px solid rgba(56, 189, 248, 0.35);
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.45);
         }
 
         .kpi-net .kpi-badge {
@@ -333,9 +333,9 @@
         }
 
         .kpi-other .kpi-badge {
-            background: rgba(167, 139, 250, 0.15);
-            color: #a78bfa;
-            border: 1px solid rgba(167, 139, 250, 0.3);
+            background: rgba(0, 0, 0, 0.75);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.22);
         }
 
         .extras-modal-overlay {
@@ -1212,7 +1212,7 @@
             <div class="kpi-card kpi-cumulative">
                 <div class="kpi-header"><span class="kpi-badge">총 누적자산</span></div>
                 <div class="kpi-amount" id="kpi-cumulative-amount">₩0</div>
-                <div class="kpi-sub"><span class="kpi-sub-dot" style="background:#38bdf8"></span>전체 기간 누적 기준</div>
+                <div class="kpi-sub"><span class="kpi-sub-dot" style="background:#ffffff"></span>전체 기간 누적 기준</div>
             </div>
             <div class="kpi-card kpi-net">
                 <div class="kpi-header"><span class="kpi-badge">총 자산</span><button class="btn kpi-manage-btn" onclick="openAssetFormulaModal()">+ 계산</button></div>
