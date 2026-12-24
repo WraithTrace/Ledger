@@ -3,7 +3,14 @@
 
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="스마트 가계부" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#090d16" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236366f1'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34'%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E" />
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236366f1'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34'%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E" />
     <title>거래내역 대시보드</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -812,6 +819,204 @@
             max-height: none;
         }
 
+        .smart-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .smart-mini-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .smart-mini-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11.5px;
+            color: var(--text-dim);
+        }
+        .smart-pill {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .smart-mini-val {
+            font-size: 17px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-main);
+        }
+        .smart-mini-sub {
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+        .smart-quick-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+        }
+        .smart-quick-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-dim);
+            margin-right: 2px;
+        }
+        .smart-quick-btn {
+            padding: 5px 10px;
+            font-size: 11.5px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .smart-quick-btn:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.16);
+        }
+        .view-toggle-group {
+            display: inline-flex;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: rgba(15, 23, 42, 0.7);
+        }
+        .view-toggle-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .view-toggle-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+        .calendar-card {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+        }
+        .calendar-card.active { display: flex; }
+        .calendar-weekdays, .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 6px;
+        }
+        .calendar-weekdays div {
+            text-align: center;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-dim);
+            padding: 4px 0;
+        }
+        .calendar-cell {
+            min-height: 64px;
+            padding: 6px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: rgba(15, 23, 42, 0.65);
+            color: var(--text-main);
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 3px;
+        }
+        .calendar-cell.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.16);
+        }
+        .calendar-cell-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+        .calendar-dot-zero {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+        .calendar-dot-high {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ef4444;
+        }
+        .calendar-cell-amt {
+            font-size: 10.5px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .cal-detail-box {
+            border-top: 1px solid var(--border-color);
+            padding-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .cal-detail-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid var(--border-color);
+            font-size: 12px;
+        }
+        .smart-card-row {
+            padding: 9px 10px;
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .smart-settings-row {
+            display: grid;
+            grid-template-columns: 1fr 120px;
+            gap: 8px;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 12.5px;
+        }
+        @media (max-width: 1100px) {
+            .smart-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 600px) {
+            .smart-summary-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+            .calendar-cell { min-height: 52px; padding: 4px; }
+        }
+
         table {
             width: 100%;
             table-layout: fixed;
@@ -1254,6 +1459,41 @@
             </div>
         </div>
 
+        <div class="smart-summary-grid" id="smart-summary-grid">
+            <div class="smart-mini-card">
+                <div class="smart-mini-top">
+                    <span>전월 대비 지출</span>
+                    <span class="smart-pill" id="smart-mom-badge" style="background:rgba(148,163,184,0.16);color:var(--text-muted);">-</span>
+                </div>
+                <div class="smart-mini-val" id="smart-mom-val">₩0</div>
+                <div class="smart-mini-sub" id="smart-mom-sub">기준 월 비교</div>
+            </div>
+            <div class="smart-mini-card">
+                <div class="smart-mini-top">
+                    <span>확정 고정지출</span>
+                    <span class="smart-pill" id="smart-fixed-badge" style="background:rgba(245,158,11,0.16);color:#fbbf24;">0%</span>
+                </div>
+                <div class="smart-mini-val" id="smart-fixed-val">₩0</div>
+                <div class="smart-mini-sub" id="smart-fixed-sub">정기·구독·할부 포함</div>
+            </div>
+            <div class="smart-mini-card">
+                <div class="smart-mini-top">
+                    <span>남은 가용 생활비</span>
+                    <span class="smart-pill" id="smart-avail-badge" style="background:rgba(99,102,241,0.18);color:#818cf8;">이번 달 기준</span>
+                </div>
+                <div class="smart-mini-val" id="smart-avail-val">₩0</div>
+                <div class="smart-mini-sub" id="smart-avail-sub">수입 - 총지출 - 저축/투자</div>
+            </div>
+            <div class="smart-mini-card">
+                <div class="smart-mini-top">
+                    <span>무지출 데이</span>
+                    <span class="smart-pill" id="smart-nospend-badge" style="background:rgba(16,185,129,0.16);color:#34d399;">0일</span>
+                </div>
+                <div class="smart-mini-val" id="smart-nospend-val">0일 달성</div>
+                <div class="smart-mini-sub" id="smart-nospend-sub">지출 없는 날</div>
+            </div>
+        </div>
+
         <div class="formula-modal-overlay" id="formula-modal-overlay" onclick="if(event.target===this)closeAssetFormulaModal()">
             <div class="formula-modal" role="dialog" aria-modal="true" aria-labelledby="formula-modal-title">
                 <div class="formula-modal-heading"><span id="formula-modal-title">총 자산 계산 기준</span><button class="btn" onclick="closeAssetFormulaModal()">닫기</button></div>
@@ -1377,9 +1617,14 @@
                                 <option value="amount-desc">높은금액</option>
                                 <option value="amount-asc">낮은금액</option>
                             </select>
+                            <div class="view-toggle-group" role="group" aria-label="보기 전환">
+                                <button type="button" class="view-toggle-btn active" id="view-btn-list" onclick="toggleLedgerView('list')">📋 목록</button>
+                                <button type="button" class="view-toggle-btn" id="view-btn-calendar" onclick="toggleLedgerView('calendar')">📅 캘린더</button>
+                            </div>
                             <button class="btn btn-primary" onclick="addNewRow()" style="white-space:nowrap;">+ 거래내역</button>
                         </div>
                     </div>
+                    <div class="smart-quick-bar" id="smart-quick-bar"></div>
                 </div>
 
                 <div class="table-card">
@@ -1423,6 +1668,24 @@
                         <span id="table-sum-info" style="font-weight:700; color:var(--text-main);">합계: ₩0</span>
                     </div>
                 </div>
+
+                <div class="calendar-card" id="calendar-view-card">
+                    <div class="card-title" style="margin-bottom:0;">
+                        <span id="calendar-view-title">📅 월간 지출 캘린더</span>
+                        <span style="font-size:11px;color:var(--text-dim);">🟢 무지출 · 🔴 5만원 이상</span>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+                    </div>
+                    <div class="calendar-grid" id="calendar-view-grid"></div>
+                    <div class="cal-detail-box">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <strong id="cal-detail-title" style="font-size:13px;">날짜를 선택하세요</strong>
+                            <span id="cal-detail-sum" style="font-size:12px;font-weight:700;"></span>
+                        </div>
+                        <div id="cal-detail-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+                    </div>
+                </div>
             </div>
 
             <div class="right-pane">
@@ -1431,6 +1694,22 @@
                         <span>📈 월별 재정 흐름</span>
                     </div>
                     <div class="chart-container-box"><canvas id="monthlyTrendChart"></canvas></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>🎯 카테고리별 월 예산</span>
+                        <button class="btn kpi-manage-btn" onclick="openSmartSettingsModal('budget')">설정</button>
+                    </div>
+                    <div class="cat-list" id="smart-budget-list"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>💳 결제수단별 청구 예정 · 실적</span>
+                        <button class="btn kpi-manage-btn" onclick="openSmartSettingsModal('card')">실적 설정</button>
+                    </div>
+                    <div class="cat-list" id="smart-card-list"></div>
                 </div>
 
                 <div class="card">
@@ -1464,6 +1743,24 @@
                     </div>
                     <div class="cat-list" id="top-categories-invest"></div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="recurring-modal-overlay" id="smart-settings-modal-overlay" onclick="if(event.target===this)closeSmartSettingsModal()">
+        <div class="recurring-modal" role="dialog" aria-modal="true" aria-labelledby="smart-settings-modal-title">
+            <div class="recurring-modal-heading">
+                <span id="smart-settings-modal-title">⚙️ 스마트 가계부 설정</span>
+                <button class="btn" onclick="closeSmartSettingsModal()">닫기</button>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
+                <button type="button" class="btn" id="smart-tab-budget" onclick="switchSmartSettingsTab('budget')">🎯 월 예산</button>
+                <button type="button" class="btn" id="smart-tab-card" onclick="switchSmartSettingsTab('card')">💳 카드 실적</button>
+                <button type="button" class="btn" id="smart-tab-preset" onclick="switchSmartSettingsTab('preset')">⚡ 퀵 프리셋</button>
+            </div>
+            <div id="smart-settings-body" style="max-height:48vh;overflow:auto;"></div>
+            <div class="recurring-modal-actions" id="smart-settings-footer" style="margin-top:14px;">
+                <button class="btn btn-primary" onclick="saveSmartSettings()">저장</button>
             </div>
         </div>
     </div>
@@ -1578,6 +1875,20 @@
             'method': ['신용카드', '체크카드', '현금', '계좌이체', '우리카드(신용)', '삼성카드(신용)', '토스카드(체크)', '기타']
         };
         const DEFAULT_ASSET_FORMULA = { income: true, expense: true, savings: false, invest: false, extras: false };
+        const DEFAULT_SMART_SETTINGS = {
+            categoryBudgets: {},
+            cardTargets: {},
+            quickPresets: [
+                { label: '☕ 커피', type: '식(식)', desc: '커피', amount: 2500, method: '삼성카드(신용)' },
+                { label: '🏪 편의점', type: '생활', desc: '편의점', amount: 4500, method: '삼성카드(신용)' },
+                { label: '🛵 배달', type: '배달', desc: '배달음식', amount: 20000, method: '삼성카드(신용)' }
+            ]
+        };
+        const cloneDefaultSmartSettings = () => ({
+            categoryBudgets: { ...DEFAULT_SMART_SETTINGS.categoryBudgets },
+            cardTargets: { ...DEFAULT_SMART_SETTINGS.cardTargets },
+            quickPresets: DEFAULT_SMART_SETTINGS.quickPresets.map(p => ({ ...p }))
+        });
 
         const cloneDefaultCategories = () => Object.fromEntries(
             Object.entries(DEFAULT_CATEGORIES).map(([key, values]) => [key, [...values]])
@@ -1588,6 +1899,7 @@
         window.recurringPlans = [];
         window.installments = [];
         window.assetFormula = { ...DEFAULT_ASSET_FORMULA };
+        window.smartSettings = cloneDefaultSmartSettings();
 
         window.editingRows = new Set();
         let currentCatTab = '지출';
@@ -1764,6 +2076,7 @@
             window.recurringPlans = [];
             window.installments = [];
             window.assetFormula = { ...DEFAULT_ASSET_FORMULA };
+            window.smartSettings = cloneDefaultSmartSettings();
             window.editingRows?.clear();
         };
 
@@ -1784,6 +2097,7 @@
                     recurringPlans: window.recurringPlans,
                     installments: window.installments,
                     assetFormula: window.assetFormula,
+                    smartSettings: window.smartSettings,
                     updatedAt: new Date().toISOString()
                 }, { merge: true });
                 return true;
@@ -1837,6 +2151,12 @@
                 window.assetFormula = data.assetFormula && typeof data.assetFormula === 'object'
                     ? { ...DEFAULT_ASSET_FORMULA, ...data.assetFormula }
                     : { ...DEFAULT_ASSET_FORMULA };
+                const loadedSmart = data.smartSettings && typeof data.smartSettings === 'object' ? data.smartSettings : {};
+                window.smartSettings = {
+                    categoryBudgets: loadedSmart.categoryBudgets && typeof loadedSmart.categoryBudgets === 'object' ? { ...loadedSmart.categoryBudgets } : {},
+                    cardTargets: loadedSmart.cardTargets && typeof loadedSmart.cardTargets === 'object' ? { ...loadedSmart.cardTargets } : {},
+                    quickPresets: Array.isArray(loadedSmart.quickPresets) ? loadedSmart.quickPresets.map(p => ({ ...p })) : cloneDefaultSmartSettings().quickPresets
+                };
 
                 window.firebaseDataReady = true;
                 const endedIds = getInstallmentTransactions()
@@ -1935,8 +2255,10 @@
         function renderAll() {
             syncDropdowns();
             renderKPIs();
+            renderSmartInsights();
             renderCharts();
             renderTable();
+            if (currentLedgerView === 'calendar') renderCalendarView(selectedCalendarDay);
             syncDashboardColumnHeights();
         }
         window.renderAll = renderAll;
@@ -2918,7 +3240,9 @@
             syncDropdowns();
             renderTable();
             renderKPIs();
+            renderSmartInsights();
             renderCharts();
+            if (currentLedgerView === 'calendar') renderCalendarView(selectedCalendarDay);
         }
 
         window.toggleEditRow = function (id) {
@@ -3466,6 +3790,449 @@
                 alert('올바른 형식의 데이터가 없습니다.');
             }
         }
+
+        // === 스마트 가계부 확장 기능 (예산 · 카드실적 · 고정/가용생활비 · 캘린더 · 퀵입력) ===
+        let currentLedgerView = 'list';
+        let selectedCalendarDay = new Date().getDate();
+        let currentSmartSettingsTab = 'budget';
+        const FIXED_CATEGORY_KEYWORDS = ['구독', '고정', '통신', '보험', '관리비', '월세', '렌탈', '공과금'];
+
+        function getTargetYearMonthForSmart() {
+            const now = new Date();
+            const { selectedYear, selectedMonth } = getSelectedYearMonthFilter();
+            return {
+                year: selectedYear !== null ? selectedYear : now.getFullYear(),
+                month: selectedMonth !== null ? selectedMonth : (now.getMonth() + 1)
+            };
+        }
+
+        function isFixedExpenseTx(tx) {
+            if (!tx || tx.type !== '지출') return false;
+            const cat = String(tx.category || '');
+            if (FIXED_CATEGORY_KEYWORDS.some(k => cat.includes(k))) return true;
+            return (window.recurringPlans || []).some(p => p.type === '지출' && p.category === cat);
+        }
+
+        function renderSmartInsights() {
+            const { year, month } = getTargetYearMonthForSmart();
+            const prevYear = month === 1 ? year - 1 : year;
+            const prevMonth = month === 1 ? 12 : month - 1;
+
+            let curIncome = 0, curExp = 0, curSav = 0, curInv = 0, fixedExp = 0;
+            let prevExp = 0;
+            const catSpent = {};
+            const methodLump = {};
+            const spentDays = new Set();
+
+            window.transactions.forEach(t => {
+                const y = parseYear(t.date);
+                const m = parseMonth(t.date);
+                const isSplitParent = t.type === '지출' && Number(t.split) > 1;
+
+                if (y === year && m === month) {
+                    if (t.type === '수입') curIncome += t.amount;
+                    else if (t.type === '저축') curSav += t.amount;
+                    else if (t.type === '투자') curInv += t.amount;
+                    else if (t.type === '지출' && !isSplitParent) {
+                        curExp += t.amount;
+                        if (isFixedExpenseTx(t)) fixedExp += t.amount;
+                        const cat = t.category || '기타';
+                        catSpent[cat] = (catSpent[cat] || 0) + t.amount;
+                        const method = t.method || '기타';
+                        methodLump[method] = (methodLump[method] || 0) + t.amount;
+                        const day = parseInt((t.date || '').split('.')[2], 10);
+                        if (Number.isFinite(day)) spentDays.add(day);
+                    }
+                } else if (y === prevYear && m === prevMonth && t.type === '지출' && !isSplitParent) {
+                    prevExp += t.amount;
+                }
+            });
+
+            const curInst = getInstallmentMonthlySum(year, month);
+            const prevInst = getInstallmentMonthlySum(prevYear, prevMonth);
+            const totalCurExp = curExp + curInst;
+            const totalPrevExp = prevExp + prevInst;
+            const totalFixed = fixedExp + curInst;
+            const available = curIncome - totalCurExp - curSav - curInv;
+
+            // 1. 전월 대비 지출
+            const momDiff = totalCurExp - totalPrevExp;
+            const momPct = totalPrevExp > 0 ? Math.round((momDiff / totalPrevExp) * 100) : 0;
+            const momBadge = document.getElementById('smart-mom-badge');
+            const momVal = document.getElementById('smart-mom-val');
+            const momSub = document.getElementById('smart-mom-sub');
+            if (momBadge && momVal && momSub) {
+                momVal.textContent = (momDiff > 0 ? '+' : '') + formatWon(momDiff);
+                momSub.textContent = `${year}년 ${month}월 vs ${prevMonth}월 (${formatWon(totalPrevExp)})`;
+                if (totalPrevExp === 0) {
+                    momBadge.textContent = '비교 데이터 없음';
+                    momBadge.style.cssText = 'background:rgba(148,163,184,0.16);color:var(--text-muted);';
+                } else if (momDiff <= 0) {
+                    momBadge.textContent = `▼ ${Math.abs(momPct)}% 절약`;
+                    momBadge.style.cssText = 'background:rgba(16,185,129,0.16);color:#34d399;';
+                } else {
+                    momBadge.textContent = `▲ ${momPct}% 증가`;
+                    momBadge.style.cssText = 'background:rgba(239,68,68,0.16);color:#f87171;';
+                }
+            }
+
+            // 2. 확정 고정지출
+            const fixedPct = totalCurExp > 0 ? Math.round((totalFixed / totalCurExp) * 100) : 0;
+            const fixedEl = document.getElementById('smart-fixed-val');
+            const fixedBadge = document.getElementById('smart-fixed-badge');
+            const fixedSub = document.getElementById('smart-fixed-sub');
+            if (fixedEl && fixedBadge && fixedSub) {
+                fixedEl.textContent = formatWon(totalFixed);
+                fixedBadge.textContent = `지출의 ${fixedPct}%`;
+                fixedSub.textContent = `고정·구독 ${formatWon(fixedExp)} + 할부 ${formatWon(curInst)}`;
+            }
+
+            // 3. 남은 가용 생활비
+            const availEl = document.getElementById('smart-avail-val');
+            const availBadge = document.getElementById('smart-avail-badge');
+            const availSub = document.getElementById('smart-avail-sub');
+            if (availEl && availBadge && availSub) {
+                availEl.textContent = formatWon(available);
+                availEl.style.color = available >= 0 ? '#818cf8' : '#f87171';
+                availBadge.textContent = `${year}년 ${month}월`;
+                availSub.textContent = `수입 ${formatWon(curIncome)} - 지출·저축·투자`;
+            }
+
+            // 4. 무지출 데이
+            const now = new Date();
+            const isCurrentMonth = year === now.getFullYear() && month === (now.getMonth() + 1);
+            const daysInMonth = new Date(year, month, 0).getDate();
+            const elapsedDays = isCurrentMonth ? now.getDate() : daysInMonth;
+            const zeroDays = Math.max(0, elapsedDays - spentDays.size);
+            const nsVal = document.getElementById('smart-nospend-val');
+            const nsBadge = document.getElementById('smart-nospend-badge');
+            const nsSub = document.getElementById('smart-nospend-sub');
+            if (nsVal && nsBadge && nsSub) {
+                nsVal.textContent = `${zeroDays}일 달성`;
+                nsBadge.textContent = `${elapsedDays}일 중`;
+                nsSub.textContent = `지출 기록일 ${spentDays.size}일 · 무지출 ${zeroDays}일`;
+            }
+
+            // 5. 카테고리별 월 예산
+            const budgetList = document.getElementById('smart-budget-list');
+            if (budgetList) {
+                const budgets = window.smartSettings?.categoryBudgets || {};
+                const entries = Object.entries(budgets).filter(([, limit]) => Number(limit) > 0);
+                if (!entries.length) {
+                    budgetList.innerHTML = '<div class="cat-empty">설정 버튼을 눌러 카테고리별 월 예산을 등록해 보세요.</div>';
+                } else {
+                    budgetList.innerHTML = entries.map(([cat, limit]) => {
+                        const spent = catSpent[cat] || 0;
+                        const pct = Math.round((spent / limit) * 100);
+                        const color = pct >= 100 ? '#ef4444' : pct >= 80 ? '#f59e0b' : '#10b981';
+                        const rem = limit - spent;
+                        return `
+                            <div class="cat-item">
+                                <div class="cat-top">
+                                    <span class="cat-name">${escapeHtml(cat)} <span style="color:var(--text-dim);font-weight:400;">(${formatWon(spent)} / ${formatWon(limit)})</span></span>
+                                    <span class="cat-amount" style="color:${color};">${pct}% · ${rem < 0 ? formatWon(Math.abs(rem)) + ' 초과' : '잔여 ' + formatWon(rem)}</span>
+                                </div>
+                                <div class="cat-progress"><div class="cat-bar" style="width:${Math.min(pct, 100)}%;background:${color};"></div></div>
+                            </div>`;
+                    }).join('');
+                }
+            }
+
+            // 6. 결제수단별 청구 예정 & 실적
+            const cardList = document.getElementById('smart-card-list');
+            if (cardList) {
+                const methodInst = {};
+                getInstallmentTransactions().forEach(item => {
+                    const period = getInstallmentPeriod(item);
+                    if (!period) return;
+                    const mIdx = (year * 12) + (month - 1);
+                    if (mIdx >= period.startMonth && mIdx <= period.endMonth) {
+                        const method = item.method || '기타';
+                        methodInst[method] = (methodInst[method] || 0) + getInstallmentMonthAmount(item, mIdx);
+                    }
+                });
+                const allMethods = Array.from(new Set([...Object.keys(methodLump), ...Object.keys(methodInst)]));
+                const targets = window.smartSettings?.cardTargets || {};
+                const rows = allMethods.map(method => {
+                    const lump = methodLump[method] || 0;
+                    const inst = methodInst[method] || 0;
+                    return { method, lump, inst, total: lump + inst, target: Number(targets[method]) || 0 };
+                }).filter(r => r.total > 0).sort((a, b) => b.total - a.total);
+
+                if (!rows.length) {
+                    cardList.innerHTML = `<div class="cat-empty">${year}년 ${month}월 결제 내역이 없습니다.</div>`;
+                } else {
+                    cardList.innerHTML = rows.slice(0, 6).map(r => {
+                        const pct = r.target > 0 ? Math.min(100, Math.round((r.total / r.target) * 100)) : 0;
+                        const met = r.target > 0 && r.total >= r.target;
+                        return `
+                            <div class="smart-card-row">
+                                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+                                    <span>${escapeHtml(r.method)}</span>
+                                    <span>${formatWon(r.total)}</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-dim);">
+                                    <span>일시불 ${formatWon(r.lump)}${r.inst > 0 ? ` · 할부 ${formatWon(r.inst)}` : ''}</span>
+                                    ${r.target > 0 ? `<span style="color:${met ? '#34d399' : '#fbbf24'};font-weight:600;">${met ? '실적 달성' : `실적 ${pct}% (${formatWon(r.target)})`}</span>` : ''}
+                                </div>
+                            </div>`;
+                    }).join('');
+                }
+            }
+
+            renderQuickPresetsBar();
+        }
+
+        function renderQuickPresetsBar() {
+            const bar = document.getElementById('smart-quick-bar');
+            if (!bar) return;
+            const presets = window.smartSettings?.quickPresets || [];
+            bar.innerHTML = `
+                <span class="smart-quick-label">⚡ 퀵 입력</span>
+                ${presets.map((p, idx) => `
+                    <button type="button" class="smart-quick-btn" onclick="triggerQuickPreset(${idx})" title="${escapeHtml(p.type)} · ${escapeHtml(p.desc)} · ${formatWon(p.amount)}">
+                        ${escapeHtml(p.label)} <span style="color:var(--text-dim);">${formatWon(p.amount)}</span>
+                    </button>
+                `).join('')}
+                <button type="button" class="smart-quick-btn" onclick="openSmartSettingsModal('preset')" style="color:var(--text-muted);">+ 프리셋 관리</button>
+            `;
+        }
+
+        window.triggerQuickPreset = async function (idx) {
+            if (!window.requireFirebaseWrite()) return;
+            const preset = (window.smartSettings?.quickPresets || [])[idx];
+            if (!preset) return;
+            const today = new Date().toISOString().slice(0, 10);
+            const newTx = {
+                id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+                date: formatDateWithDay(today),
+                type: '지출',
+                category: preset.type || '기타',
+                desc: preset.desc || preset.label,
+                merchant: '',
+                serviceProvider: '',
+                amount: Number(preset.amount) || 0,
+                method: preset.method || '삼성카드(신용)',
+                split: 1
+            };
+            window.transactions.unshift(newTx);
+            if (!await window.saveDataToCloud()) {
+                window.transactions.shift();
+                return;
+            }
+            renderAll();
+            showToast(`⚡ ${preset.label} (${formatWon(newTx.amount)}) 등록 완료`);
+        };
+
+        window.toggleLedgerView = function (mode) {
+            currentLedgerView = mode === 'calendar' ? 'calendar' : 'list';
+            const tableCard = document.querySelector('.table-card');
+            const calCard = document.getElementById('calendar-view-card');
+            const btnList = document.getElementById('view-btn-list');
+            const btnCal = document.getElementById('view-btn-calendar');
+            if (tableCard) tableCard.style.display = currentLedgerView === 'list' ? '' : 'none';
+            if (calCard) calCard.classList.toggle('active', currentLedgerView === 'calendar');
+            if (btnList) btnList.classList.toggle('active', currentLedgerView === 'list');
+            if (btnCal) btnCal.classList.toggle('active', currentLedgerView === 'calendar');
+            if (currentLedgerView === 'calendar') renderCalendarView(selectedCalendarDay);
+            syncDashboardColumnHeights();
+        };
+
+        function renderCalendarView(dayToSelect) {
+            const { year, month } = getTargetYearMonthForSmart();
+            const title = document.getElementById('calendar-view-title');
+            const grid = document.getElementById('calendar-view-grid');
+            if (!grid) return;
+            if (title) title.textContent = `📅 ${year}년 ${month}월 지출 캘린더`;
+
+            const daysInMonth = new Date(year, month, 0).getDate();
+            selectedCalendarDay = Math.min(Math.max(1, dayToSelect || 1), daysInMonth);
+            const firstWeekday = new Date(year, month - 1, 1).getDay();
+
+            const byDay = {};
+            window.transactions.forEach(t => {
+                if (parseYear(t.date) !== year || parseMonth(t.date) !== month) return;
+                if (t.type === '지출' && Number(t.split) > 1) return;
+                const d = parseInt((t.date || '').split('.')[2], 10);
+                if (!Number.isFinite(d)) return;
+                if (!byDay[d]) byDay[d] = [];
+                byDay[d].push(t);
+            });
+
+            let html = '';
+            for (let i = 0; i < firstWeekday; i++) html += '<div></div>';
+            for (let d = 1; d <= daysInMonth; d++) {
+                const items = byDay[d] || [];
+                const expSum = items.filter(x => x.type === '지출').reduce((s, x) => s + x.amount, 0);
+                const incSum = items.filter(x => x.type === '수입').reduce((s, x) => s + x.amount, 0);
+                const isZero = expSum === 0;
+                const isHigh = expSum >= 50000;
+                const isSel = d === selectedCalendarDay;
+                html += `
+                    <button type="button" class="calendar-cell ${isSel ? 'selected' : ''}" onclick="selectCalendarDay(${d})">
+                        <div class="calendar-cell-top">
+                            <span>${d}</span>
+                            ${isZero ? '<span class="calendar-dot-zero" title="무지출"></span>' : isHigh ? '<span class="calendar-dot-high" title="5만원 이상"></span>' : ''}
+                        </div>
+                        <div class="calendar-cell-amt" style="color:${isZero ? '#34d399' : '#60a5fa'};">
+                            ${isZero ? '무지출' : `-${formatWon(expSum).replace('₩', '')}`}
+                        </div>
+                        ${incSum > 0 ? `<div class="calendar-cell-amt" style="color:#f43f5e;">+${formatWon(incSum).replace('₩', '')}</div>` : ''}
+                    </button>`;
+            }
+            grid.innerHTML = html;
+
+            const dayItems = byDay[selectedCalendarDay] || [];
+            const dayExp = dayItems.filter(x => x.type === '지출').reduce((s, x) => s + x.amount, 0);
+            const detailTitle = document.getElementById('cal-detail-title');
+            const detailSum = document.getElementById('cal-detail-sum');
+            const detailList = document.getElementById('cal-detail-list');
+            if (detailTitle) detailTitle.textContent = `${year}년 ${month}월 ${selectedCalendarDay}일 내역 (${dayItems.length}건)`;
+            if (detailSum) {
+                detailSum.textContent = dayExp === 0 ? '무지출 데이' : `지출 -${formatWon(dayExp)}`;
+                detailSum.style.color = dayExp === 0 ? '#34d399' : '#60a5fa';
+            }
+            if (detailList) {
+                detailList.innerHTML = dayItems.length === 0
+                    ? '<div class="cat-empty">이 날짜에는 등록된 거래내역이 없습니다.</div>'
+                    : dayItems.map(item => `
+                        <div class="cal-detail-item">
+                            <div>
+                                <strong style="color:${getTypeColor(item.type)};">[${escapeHtml(item.type)}]</strong>
+                                <span>${escapeHtml(item.desc || item.category || '-')}</span>
+                                <span style="color:var(--text-dim);margin-left:6px;">${escapeHtml(item.category || '')}${item.method ? ' · ' + escapeHtml(item.method) : ''}</span>
+                            </div>
+                            <strong style="color:${getTypeColor(item.type)};">${formatWon(item.amount)}</strong>
+                        </div>`).join('');
+            }
+        }
+        window.selectCalendarDay = function (day) { renderCalendarView(day); };
+
+        window.openSmartSettingsModal = function (tab) {
+            currentSmartSettingsTab = tab || 'budget';
+            const overlay = document.getElementById('smart-settings-modal-overlay');
+            if (!overlay) return;
+            overlay.classList.add('open');
+            switchSmartSettingsTab(currentSmartSettingsTab);
+        };
+        window.closeSmartSettingsModal = function () {
+            document.getElementById('smart-settings-modal-overlay')?.classList.remove('open');
+        };
+        window.switchSmartSettingsTab = function (tab) {
+            currentSmartSettingsTab = tab;
+            ['budget', 'card', 'preset'].forEach(t => {
+                const btn = document.getElementById(`smart-tab-${t}`);
+                if (btn) btn.className = t === tab ? 'btn btn-primary' : 'btn';
+            });
+            const body = document.getElementById('smart-settings-body');
+            const footer = document.getElementById('smart-settings-footer');
+            if (!body || !footer) return;
+
+            if (tab === 'budget') {
+                const cats = window.categories?.['지출'] || [];
+                const budgets = window.smartSettings?.categoryBudgets || {};
+                body.innerHTML = cats.map(c => `
+                    <div class="smart-settings-row">
+                        <span>${escapeHtml(c)}</span>
+                        <input type="number" min="0" step="10000" data-budget-cat="${escapeHtml(c)}" value="${Number(budgets[c]) || ''}" placeholder="예산(원)" style="padding:6px 8px;" />
+                    </div>`).join('');
+                footer.style.display = 'flex';
+            } else if (tab === 'card') {
+                const methods = window.categories?.['method'] || [];
+                const targets = window.smartSettings?.cardTargets || {};
+                body.innerHTML = methods.map(m => `
+                    <div class="smart-settings-row">
+                        <span>${escapeHtml(m)}</span>
+                        <input type="number" min="0" step="50000" data-card-target="${escapeHtml(m)}" value="${Number(targets[m]) || ''}" placeholder="실적 기준(원)" style="padding:6px 8px;" />
+                    </div>`).join('');
+                footer.style.display = 'flex';
+            } else {
+                const presets = window.smartSettings?.quickPresets || [];
+                const expCats = window.categories?.['지출'] || ['기타'];
+                const methods = window.categories?.['method'] || ['삼성카드(신용)'];
+                body.innerHTML = `
+                    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+                        ${presets.map((p, i) => `
+                            <div class="cal-detail-item">
+                                <span><strong>${escapeHtml(p.label)}</strong> · ${escapeHtml(p.type)} · ${escapeHtml(p.desc)} · ${formatWon(p.amount)} (${escapeHtml(p.method)})</span>
+                                <button type="button" class="btn" onclick="deleteQuickPresetFromModal(${i})" style="padding:3px 8px;font-size:11px;">삭제</button>
+                            </div>`).join('') || '<div class="cat-empty">등록된 퀵 프리셋이 없습니다.</div>'}
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:10px;border-top:1px solid var(--border-color);">
+                        <input id="qp-label" type="text" placeholder="버튼명 (예: ☕ 커피)" style="padding:6px 8px;" />
+                        <select id="qp-type" style="padding:6px 8px;">${expCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}</select>
+                        <input id="qp-desc" type="text" placeholder="내용 (예: 아메리카노)" style="padding:6px 8px;" />
+                        <input id="qp-amount" type="number" min="1" placeholder="금액 (원)" style="padding:6px 8px;" />
+                        <select id="qp-method" style="padding:6px 8px;grid-column:1 / -1;">${methods.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('')}</select>
+                        <button type="button" class="btn btn-primary" onclick="addQuickPresetFromModal()" style="grid-column:1 / -1;">+ 퀵 프리셋 추가</button>
+                    </div>`;
+                footer.style.display = 'none';
+            }
+        };
+
+        window.saveSmartSettings = async function () {
+            if (!window.requireFirebaseWrite()) return;
+            const prev = {
+                categoryBudgets: { ...(window.smartSettings?.categoryBudgets || {}) },
+                cardTargets: { ...(window.smartSettings?.cardTargets || {}) },
+                quickPresets: (window.smartSettings?.quickPresets || []).map(p => ({ ...p }))
+            };
+            if (currentSmartSettingsTab === 'budget') {
+                const nextBudgets = {};
+                document.querySelectorAll('[data-budget-cat]').forEach(inp => {
+                    const val = Number(inp.value);
+                    if (val > 0) nextBudgets[inp.getAttribute('data-budget-cat')] = val;
+                });
+                window.smartSettings.categoryBudgets = nextBudgets;
+            } else if (currentSmartSettingsTab === 'card') {
+                const nextTargets = {};
+                document.querySelectorAll('[data-card-target]').forEach(inp => {
+                    const val = Number(inp.value);
+                    if (val > 0) nextTargets[inp.getAttribute('data-card-target')] = val;
+                });
+                window.smartSettings.cardTargets = nextTargets;
+            }
+            if (!await window.saveDataToCloud()) {
+                window.smartSettings = prev;
+                return;
+            }
+            closeSmartSettingsModal();
+            renderSmartInsights();
+            showToast('스마트 가계부 설정을 Firebase에 저장했습니다.');
+        };
+
+        window.addQuickPresetFromModal = async function () {
+            if (!window.requireFirebaseWrite()) return;
+            const label = document.getElementById('qp-label')?.value.trim();
+            const type = document.getElementById('qp-type')?.value || '기타';
+            const desc = document.getElementById('qp-desc')?.value.trim() || label;
+            const amount = Number(document.getElementById('qp-amount')?.value);
+            const method = document.getElementById('qp-method')?.value || '기타';
+            if (!label || !(amount > 0)) {
+                showToast('버튼명과 금액을 입력해 주세요.');
+                return;
+            }
+            window.smartSettings.quickPresets.push({ label, type, desc, amount, method });
+            if (!await window.saveDataToCloud()) {
+                window.smartSettings.quickPresets.pop();
+                return;
+            }
+            switchSmartSettingsTab('preset');
+            renderQuickPresetsBar();
+            showToast('퀵 프리셋을 추가했습니다.');
+        };
+
+        window.deleteQuickPresetFromModal = async function (idx) {
+            if (!window.requireFirebaseWrite()) return;
+            const removed = window.smartSettings.quickPresets.splice(idx, 1);
+            if (!await window.saveDataToCloud()) {
+                window.smartSettings.quickPresets.splice(idx, 0, ...removed);
+                return;
+            }
+            switchSmartSettingsTab('preset');
+            renderQuickPresetsBar();
+            showToast('퀵 프리셋을 삭제했습니다.');
+        };
     </script>
 </body>
 
